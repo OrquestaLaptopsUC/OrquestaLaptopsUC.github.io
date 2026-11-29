@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genesis OLUC · app local</title>
+<meta name="description" content="Descarga la app de escritorio de Genesis v3 (Mac y Windows) para tocar en red local.">
+<style>
+  :root { --fondo: #0b0a12; --panel: #15131f; --borde: rgba(255,255,255,.1); --texto: #f2eff8; --muted: #9a95ad; --acento: #ff6b9a; --acento2: #7c9cff; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 60px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 6px; }
+  h1 small { color: var(--acento); font-size: .55em; }
+  p { color: var(--muted); margin: 0 0 18px; }
+  .bajadas { display: grid; gap: 12px; margin: 22px 0 28px; }
+  .bajada { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); color: var(--texto); text-decoration: none; transition: border-color .15s, transform .12s; }
+  .bajada:hover { border-color: var(--acento); transform: translateY(-1px); }
+  .bajada .ico { font-size: 28px; }
+  .bajada b { display: block; }
+  .bajada small { color: var(--muted); }
+  ol { color: var(--muted); padding-left: 20px; }
+  ol li { margin: 6px 0; }
+  code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; font-size: .9em; color: var(--texto); word-break: break-all; }
+  .enlaces { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+  a { color: var(--acento2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Genesis OLUC <small>app local</small></h1>
+  <p>La app de escritorio para tocar la obra en red local: una laptop abre la sala (maestro) y las demás se unen por el mismo router; al iniciar, todas parten juntas. No necesita internet.</p>
+  <div class="bajadas">
+    <a class="bajada" href="https://github.com/eepyysspp/Cover_Genesis/releases/latest/download/Genesis-mac-arm64.zip"><span class="ico">🍎</span><span><b>Mac con chip Apple</b><small>M1, M2, M3… · Genesis-mac-arm64.zip</small></span></a>
+    <a class="bajada" href="https://github.com/eepyysspp/Cover_Genesis/releases/latest/download/Genesis-mac-x64.zip"><span class="ico">💻</span><span><b>Mac con procesador Intel</b><small>Genesis-mac-x64.zip</small></span></a>
+    <a class="bajada" href="https://github.com/eepyysspp/Cover_Genesis/releases/latest/download/Genesis-windows-x64.zip"><span class="ico">🪟</span><span><b>Windows</b><small>Genesis-windows-x64.zip</small></span></a>
+  </div>
+  <h2>Instalar</h2>
+  <ol>
+    <li>Descomprime el <code>.zip</code>. En Mac, arrastra Genesis a Aplicaciones.</li>
+    <li>La app no está firmada por Apple: la primera vez, Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente.</li>
+    <li>En Mac con chip Apple, si dice que está dañada, pega una vez en Terminal: <code>xattr -cr /Applications/Genesis.app &amp;&amp; codesign --force --deep -s - /Applications/Genesis.app</code></li>
+    <li>En Windows, si aparece «Windows protegió su PC»: Más información → Ejecutar de todas formas.</li>
+    <li><b>Permite el acceso a la red local</b> cuando lo pregunte (Windows: redes privadas; Mac: «Red local»). Sin eso la sala no aparece.</li>
+  </ol>
+  <div class="enlaces">
+    <a href="../Genesis_OLUC_ONLINE/index.html">🎹 Versión online (sin instalar)</a>
+    <a href="https://github.com/eepyysspp/Cover_Genesis/releases">Todas las versiones ↗</a>
+    <a href="../index.html">Portafolio ↗</a>
+  </div>
+</main>
+</body>
+</html>
