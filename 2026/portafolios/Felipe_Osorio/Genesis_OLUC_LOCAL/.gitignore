@@ -1,0 +1,4 @@
+# Los zips de la app pesan 117–139 MB: GitHub no acepta archivos de más de 100 MB.
+# Quedan en esta carpeta solo en el computador (para copiarlos a un pendrive o a las laptops).
+# Para descargarlos por internet: el release de GitHub (ver index.html o LEEME.md).
+*.zip
