@@ -773,7 +773,8 @@ function pintarVistaDir() {
   poner("vdQueda", est.reloj.calderon ? "PEDAL" : falta != null ? "−" + mmss(falta) : et && est.reloj.estado === "detenido" ? "FIN" : "");
   poner("vdTexto", et ? et.director || "" : E.length ? "Pedal (o tecla N): empieza la obra." : "");
   poner("vdSigue", sig ? `sigue: ${sig.nombre}${sig.director ? " · " + sig.director.split("\n")[0] : ""}` : et ? "última etapa" : "");
-  poner("vdDatos", `agentes ${est.N} · ψ ${est.psi.toFixed(2)} · ${est.laptops.filter(l => !l.maestra && (l.conectada || l.simulada)).length} laptops`);
+  const sobran = est.laptops.reduce((s, l) => s + Math.max(0, l.n - est.tope), 0);
+  poner("vdDatos", `agentes ${est.N}${sobran ? " (sobran " + sobran + ")" : ""} · ψ ${est.psi.toFixed(2)} · ${est.laptops.filter(l => !l.maestra && (l.conectada || l.simulada)).length} laptops`);
   $("vdQueda").style.color = falta != null && falta < 10000 ? "var(--warn)" : "";
 }
 

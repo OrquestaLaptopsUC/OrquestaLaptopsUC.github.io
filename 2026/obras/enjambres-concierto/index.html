@@ -330,7 +330,7 @@ function alCuadro(buf) {
   const inst = decodificar(buf);
   if (!inst) {                         /* un cuadro de otra versión: la maestra abrió otra página */
     const v = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
-    if (v[0] === 0x45 && v[1] !== 4 && !versionAjena) { versionAjena = true; pintarRed(); }
+    if (v[0] === 0x45 && v[1] !== 5 && !versionAjena) { versionAjena = true; pintarRed(); }
     return;
   }
   if (versionAjena) { versionAjena = false; pintarRed(); }
@@ -402,8 +402,11 @@ function pintarChips() {
     c.appendChild(s);
   }
   const mudos = ms.filter(a => a.mudo).length, tope = config ? config.maxAgentes : 100;
-  $("cuenta").innerHTML = `<b>${ms.length}</b>agentes${tope < 100 ? ` · máx. ${tope}` : ""}${mudos ? ` · ${mudos} mudos` : ""}`;
-  $("cuenta").style.borderColor = ms.length > tope ? "var(--warn)" : "";
+  const sobran = ms.length - tope;
+  $("cuenta").innerHTML = `<b>${ms.length}</b>` + (sobran > 0 ? `<span style="color:var(--warn);font-weight:700;font-size:12px">quita ${sobran}</span>`
+    : `agentes${tope < 100 ? ` · máx. ${tope}` : ""}${mudos ? ` · ${mudos} mudos` : ""}`);
+  $("cuenta").style.borderColor = sobran > 0 ? "var(--warn)" : "";
+  $("bMenos").style.borderColor = sobran > 0 ? "var(--warn)" : "";
   $("bMenos").disabled = !ms.length;
   $("bMas").disabled = ms.length >= tope;
 }

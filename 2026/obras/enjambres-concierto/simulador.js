@@ -20,7 +20,9 @@
            maxAgentes, grupos, reparto, espera}
      t          segundo en que empieza (dura hasta la siguiente)
      texto      lo que leen los intérpretes · director: lo que lee el director
-     rampa      segundos para llegar a los valores de la etapa
+     rampa      segundos que dura el cruce desde la etapa anterior: el material que venía
+                sonando (mapeo, voz, registro) se apaga mientras el nuevo entra, y los valores
+                de comportamiento (velocidad, ruido, forma…) llegan de a poco a los de la etapa
      cede       lo que cada laptop maneja: nombres de pad (movimiento, forma,
                 sincronia, registro, timbre, pulso), "iman" (fuerza y lugar),
                 "todo", o parámetros sueltos (voz, mapeo, color, vNoise…).
@@ -29,7 +31,8 @@
                 para lo cedido, el punto de partida de cada laptop
      conj       parámetros del conjunto (kappa…)
      limites    {parámetro: [mín, máx]}: rango permitido de lo cedido
-     maxAgentes tope de agentes por laptop (si hay más, se van quitando de a uno)
+     maxAgentes tope de agentes por laptop: impide agregar más; si a alguien le sobran,
+                su pantalla se lo avisa y los quita a mano
      grupos     [{nombre, vals}]: las laptops se reparten en grupos y cada grupo
                 recibe sus valores fijos (reparto: "bloques" del arco | "alternado")
      espera     al terminar la etapa el reloj se detiene hasta que el director avance
@@ -70,7 +73,7 @@ const METODOS = ["agregarLaptop", "quitarLaptop", "moverLaptop", "fijarSalidas",
                  "quitarAgente", "mutear", "mutearTodos", "reiniciar", "vaciar"];
 
 function iniciarSimulador(puerto) {
-  const { Modelo, codificar, MAX_AGENTES_LAPTOP, PARAMS, CONJUNTO, VOCES } = raiz.Enjambres;
+  const { Modelo, codificar, MAX_AGENTES_LAPTOP, PARAMS, CONJUNTO, VOCES, MATERIAL } = raiz.Enjambres;
   const modelo = new Modelo();
   let corriendo = true, pendiente = true, cuenta = 0;
   let pasosMedidos = 0, tMedida = Date.now(), pasosPorSeg = 0;
@@ -167,8 +170,15 @@ function iniciarSimulador(puerto) {
     rampas = [];
     for (const l of modelo.laptops.values()) { l.fijo = {}; l.grupo = null; }
     revMaestra++; pendiente = true;
-    if (!e) { modelo.limites = {}; modelo.tope = MAX_AGENTES_LAPTOP; return; }   /* sin etapa: nada impuesto */
+    if (!e) { modelo.limites = {}; modelo.tope = MAX_AGENTES_LAPTOP; cruce = null; modelo.terminarCruce(); return; }   /* sin etapa: nada impuesto */
     const dur = sinRampa ? 0 : e.rampa, durCorta = Math.min(dur, 3);
+    /* CRUCE: se guarda cómo sonaba cada sub-enjambre; el material nuevo queda fijado de inmediato
+       (entra desde cero, no hace falta deslizarlo) y lo anterior sigue sonando mientras se apaga */
+    const cruzar = dur > 0 && !re && modelo.agentes.length > 0;
+    const sonaba = new Map();
+    if (cruzar) for (const l of reales()) { const ef = modelo.efectivos(l.num), q = {}; for (const k of MATERIAL) q[k] = ef[k]; sonaba.set(l.num, q); }
+    const durDe = k => cruzar && MATERIAL.includes(k) ? 0 : dur;
+    const cortaDe = k => cruzar && MATERIAL.includes(k) ? 0 : durCorta;
     const grupo = grupoDe(e), ls = reales();
     for (const l of ls) l.grupo = grupo.has(l.num) ? grupo.get(l.num) : null;
     const ced = new Set();
@@ -195,20 +205,20 @@ function iniciarSimulador(puerto) {
           const g = grupo.has(l.num) ? e.grupos[grupo.get(l.num)] : null;
           if (g && k in g.vals) {                                            /* impuesto a su grupo */
             l.fijo[k] = true;
-            if (num) rampa("lap", k, l.num, Math.max(p.min, Math.min(p.max, +g.vals[k])), dur);
+            if (num) rampa("lap", k, l.num, Math.max(p.min, Math.min(p.max, +g.vals[k])), durDe(k));
             else if (p.opciones.includes(g.vals[k])) l.params[k] = g.vals[k];
-          } else if (dado && !re) { if (num) rampa("lap", k, l.num, acotar(k, meta), durCorta); else l.params[k] = meta; }
-          else if (num && acotar(k, l.params[k]) !== l.params[k]) rampa("lap", k, l.num, acotar(k, l.params[k]), durCorta);
+          } else if (dado && !re) { if (num) rampa("lap", k, l.num, acotar(k, meta), cortaDe(k)); else l.params[k] = meta; }
+          else if (num && acotar(k, l.params[k]) !== l.params[k]) rampa("lap", k, l.num, acotar(k, l.params[k]), cortaDe(k));
         }
         if (dado) m.vals[k] = meta;
       } else if (antes || !num) {
         /* lo rige la maestra: su valor va a la meta con la rampa de la etapa */
         m.retenido[k] = true;
-        if (num) rampa("vals", k, null, meta, dur); else m.vals[k] = meta;
+        if (num) rampa("vals", k, null, meta, durDe(k)); else m.vals[k] = meta;
       } else {
         /* estaba cedido y ahora lo rige la maestra: cada laptop converge a la meta y recién ahí se retiene */
         let faltan = ls.length;
-        if (!faltan || !(dur > 0)) { m.vals[k] = meta; m.retenido[k] = true; continue; }
+        if (!faltan || !(durDe(k) > 0)) { m.vals[k] = meta; m.retenido[k] = true; continue; }
         m.vals[k] = meta;
         for (const l of ls) {
           l.fijo[k] = true;
@@ -219,7 +229,20 @@ function iniciarSimulador(puerto) {
     modelo.limites = lim;
     for (const p of CONJUNTO) if (p.k in e.conj && isFinite(+e.conj[p.k])) rampa("conj", p.k, null, Math.max(p.min, Math.min(p.max, +e.conj[p.k])), dur);
     modelo.tope = e.maxAgentes == null ? MAX_AGENTES_LAPTOP : e.maxAgentes;
+    /* cruzan solo los sub-enjambres cuyo material cambió de verdad */
+    if (cruzar) {
+      for (const [num, q] of [...sonaba]) { const ef = modelo.efectivos(num); if (MATERIAL.every(k => ef[k] === q[k])) sonaba.delete(num); }
+      cruce = sonaba.size ? { t0: Date.now(), dur: dur * 1000 } : null;
+      if (cruce) modelo.iniciarCruce(sonaba); else modelo.terminarCruce();
+    } else if (!re) { cruce = null; modelo.terminarCruce(); }
     modelo.derivar();
+  }
+  /* en cada paso: cuánto lleva el cruce entre etapas */
+  let cruce = null;
+  function seguirCruce() {
+    if (!cruce || !modelo.cruce) { cruce = null; return; }
+    const u = (Date.now() - cruce.t0) / cruce.dur;
+    if (u >= 1) { cruce = null; modelo.terminarCruce(); } else modelo.cruce.u = u;
   }
   const etapaDe = ms => { const E = partitura.etapas, s = ms / 1000; let i = -1; for (let j = 0; j < E.length; j++) if (s >= E[j].t) i = j; return i; };
   /* en cada paso: ¿el reloj entró a otra etapa? ¿hay que esperar al director? */
@@ -253,13 +276,8 @@ function iniciarSimulador(puerto) {
     accionReloj({ accion: "ir", ms: E[i].t * 1000 });
     accionReloj({ accion: "iniciar" });
   }
-  /* si una laptop tiene más agentes que el tope de la etapa, se le quita uno por segundo */
-  function podar() {
-    if (!corriendo || modelo.tope >= MAX_AGENTES_LAPTOP) return;
-    const cuenta = new Map();
-    for (const a of modelo.agentes) cuenta.set(a.dueno, (cuenta.get(a.dueno) || 0) + 1);
-    for (const [num, n] of cuenta) if (n > modelo.tope) modelo.quitarAgente(num);
-  }
+  /* Agregar y quitar agentes es cosa de cada intérprete. El tope de la etapa solo impide agregar por
+     encima de él; si a alguien le sobran, su pantalla se lo dice y los quita a mano (la partitura lo pide). */
   function etapaActual() {
     const E = partitura.etapas, e = etapaAct != null && etapaAct >= 0 ? E[etapaAct] : null;
     if (!e) return null;
@@ -295,6 +313,7 @@ function iniciarSimulador(puerto) {
         plan.set(l.num, p);
       }
       const mios = modelo.agentes.filter(a => a.dueno === l.num);
+      if (p.objetivo > modelo.tope) p.objetivo = modelo.tope;      /* como un intérprete que lee la partitura: baja al tope, de a uno */
       if (mios.length < p.objetivo && Math.random() < 0.5) modelo.crearAgente(l.num);
       else if (mios.length > p.objetivo && Math.random() < 0.4) modelo.quitarAgente(l.num);
       if (mios.length && Math.random() < 0.04) modelo.mutear(mios[Math.floor(Math.random() * mios.length)].id);
@@ -425,7 +444,8 @@ function iniciarSimulador(puerto) {
              maestra: modelo.maestra, laptops, N: modelo.agentes.length,
              psi: modelo.polarizacion(), vecinos: modelo.vecinosMedio(), red, bots,
              reloj: { estado: reloj.estado, ms: msReloj(), calderon: !!reloj.calderon }, partitura, versionPartitura,
-             etapa: etapaActual(), limites: modelo.limites, tope: modelo.tope, revMaestra, rampas: rampas.length };
+             etapa: etapaActual(), limites: modelo.limites, tope: modelo.tope, revMaestra, rampas: rampas.length,
+             cruce: modelo.cruce ? modelo.cruce.u : null };
   }
 
   function emitir() {
@@ -450,14 +470,14 @@ function iniciarSimulador(puerto) {
 
   let tBots = 0;
   function tick() {
-    seguirEtapas(); seguirRampas();
+    seguirEtapas(); seguirRampas(); seguirCruce();
     if (corriendo) { modelo.paso(); pasosMedidos++; } else if (rampas.length) modelo.derivar();
     const ahora = Date.now();
     if (ahora - tMedida >= 1000) {
       pasosPorSeg = pasosMedidos * 1000 / (ahora - tMedida); pasosMedidos = 0; tMedida = ahora;
       if (corriendo) { historia.push(pasosPorSeg); if (historia.length > 60) historia.shift(); } else historia.length = 0;
     }
-    if (ahora - tBots >= 1000) { tBots = ahora; tocarBots(); podar(); }
+    if (ahora - tBots >= 1000) { tBots = ahora; tocarBots(); }      /* nadie quita agentes por los intérpretes: el tope solo impide agregar */
     emitir();
   }
 

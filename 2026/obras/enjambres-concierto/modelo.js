@@ -115,7 +115,12 @@ const ALIAS_CEDE = { movimiento: ["vNoise", "vel"], forma: ["radio", "coh"], sin
                      timbre: ["color", "nivel"], pulso: ["pulso", "kfase"], iman: ["iman", "ix", "iy"] };
 
 /* Campos de cada agente en la instantánea que se difunde. */
-const CAMPOS = ["id", "dueno", "x", "y", "a", "f", "A", "fm", "tens", "mudo", "disp"];
+const CAMPOS = ["id", "dueno", "x", "y", "a", "f", "A", "fm", "tens", "mudo", "disp", "Av"];   /* Av: amplitud para dibujar (suma la capa que se va) */
+/* Campos de cada CAPA: durante el cruce entre dos etapas, el material de la etapa anterior
+   de un agente (su mapeo, su voz, su registro) sigue sonando mientras se apaga. */
+const CAMPOS_CAPA = ["id", "dueno", "x", "y", "f", "A", "fm", "tens", "disp", "voz", "color"];
+/* lo que define el MATERIAL sonoro de un sub-enjambre: si cambia entre etapas, se cruza */
+const MATERIAL = ["mapeo", "moduladora", "voz", "afinacion", "escala", "fmin", "fmax", "amin", "nivel", "color"];
 
 const porDefecto = defs => { const o = {}; for (const p of defs) o[p.k] = p.def; return o; };
 const dbLin = db => Math.pow(10, db / 20);
@@ -149,9 +154,25 @@ function Modelo(opc) {
   this.sigId = 1;
   this.pasos = 0;
   this._ef = new Map();
+  this.cruce = null;                        /* {u: 0…1, antes: Map num → material de la etapa anterior} */
   this.limites = {};                        /* k → [mín, máx]: rango que la etapa permite a las laptops */
   this.tope = MAX_AGENTES_LAPTOP;           /* agentes por laptop que permite la etapa */
 }
+
+/* ---------- cruce entre etapas ----------
+   antes: Map num → {mapeo, voz, fmin…} tal como sonaba cada sub-enjambre. Mientras dura el cruce
+   (u va de 0 a 1, lo avanza el simulador) cada agente que ya existía suena con dos capas: la del
+   material anterior, que se apaga (cos), y la del nuevo, que entra (sin): potencia constante.
+   Un agente creado durante el cruce nace directo en el material nuevo.                        */
+Modelo.prototype.iniciarCruce = function (antes) {
+  for (const a of this.agentes) a.cruza = antes.has(a.dueno);
+  this.cruce = antes.size ? { u: 0, antes } : null;
+  this.derivar();
+};
+Modelo.prototype.terminarCruce = function () {
+  for (const a of this.agentes) { a.cruza = false; a.capa = null; }
+  this.cruce = null;
+};
 
 /* Lleva v al rango que la etapa permite para k (si lo limita). */
 Modelo.prototype.acotar = function (k, v) {
@@ -429,6 +450,8 @@ function afinar(f, p) {
 Modelo.prototype.derivar = function (P) {
   if (!P || !P.size) { P = new Map(); for (const num of this.laptops.keys()) P.set(num, this.efectivos(num)); }
   const gen = this.maestra.conj.general, gGen = gen == null ? 1 : gen <= SILENCIO_DB ? 0 : dbLin(gen);
+  const cz = this.cruce, uC = cz ? Math.max(0, Math.min(1, cz.u)) : 1;
+  const gEntra = Math.sin(uC * Math.PI / 2), gSale = Math.cos(uC * Math.PI / 2);
   for (const ag of this.agentes) {
     const p = P.get(ag.dueno);
     if (!p) continue;
@@ -440,6 +463,15 @@ Modelo.prototype.derivar = function (P) {
        En el directo el artículo deja la amplitud constante.                  */
     ag.Avis = p.mapeo === "directo" ? 1 : p.amin + (1 - p.amin) * ag.ampl;
     ag.A = ag.mudo ? 0 : ag.Avis * dbLin(p.nivel) * gGen;
+    ag.capa = null;
+    const q = cz && ag.cruza ? cz.antes.get(ag.dueno) : null;
+    if (q) {                                    /* la capa que se va: el mismo agente, con el material de la etapa anterior */
+      let modQ = q.moduladora; if (modQ === q.mapeo) modQ = siguienteMapeo(q.mapeo);
+      const aQ = q.mapeo === "directo" ? 1 : q.amin + (1 - q.amin) * ag.ampl;
+      ag.capa = { f: afinar(frecuencia(omegaDe(ag, q.mapeo), q), q), fm: frecuencia(omegaDe(ag, modQ), q),
+                  A: ag.mudo ? 0 : aQ * dbLin(q.nivel) * gGen * gSale, voz: q.voz, color: q.color };
+      ag.A *= gEntra;
+    }
   }
 };
 
@@ -447,14 +479,14 @@ Modelo.prototype.derivar = function (P) {
 Modelo.prototype.exportar = function () {
   const r3 = v => r(v, 6);
   return {
-    v: 4, sigId: this.sigId, envuelto: !!this.envuelto, pasos: this.pasos, maestra: this.maestra,
+    v: 5, sigId: this.sigId, envuelto: !!this.envuelto, pasos: this.pasos, maestra: this.maestra,
     limites: this.limites, tope: this.tope,
     laptops: [...this.laptops.values()].map(l => ({ num: l.num, fi: l.fi, simulada: l.simulada, salidas: l.salidas, params: l.params, fijo: l.fijo })),
     agentes: this.agentes.map(a => [a.id, a.dueno, r3(a.x), r3(a.y), r3(a.a), r3(a.w0), r3(a.wCO), a.mudo ? 1 : 0]),
   };
 };
 Modelo.prototype.importar = function (o) {
-  if (!o || o.v !== 4) return false;        /* un respaldo de las versiones 1 o 2 no se mezcla con esta */
+  if (!o || (o.v !== 5 && o.v !== 4)) return false;        /* un respaldo de las versiones 1 o 2 no se mezcla con esta */
   const m = this.maestra;
   for (const p of PARAMS) { if (o.maestra.vals && p.k in o.maestra.vals) m.vals[p.k] = o.maestra.vals[p.k];
                             if (o.maestra.retenido && p.k in o.maestra.retenido) m.retenido[p.k] = !!o.maestra.retenido[p.k]; }
@@ -496,23 +528,27 @@ Modelo.prototype.instantanea = function () {
     laptops.push({ n: l.num, fi: r(l.fi, 4), c: l.color, m: l.maestra ? 1 : 0, s: l.salidas,
                    voz: e.voz, color: r(e.color, 3), ix: r(e.ix, 3), iy: r(e.iy, 3), iman: l.maestra ? 0 : r(e.iman, 3) });
   }
-  const ag = new Array(this.agentes.length * CAMPOS.length);
+  const ag = new Array(this.agentes.length * CAMPOS.length), capas = [];
   let k = 0;
   for (const a of this.agentes) {
+    const q = a.capa && a.capa.A > 0 ? a.capa : null;
     ag[k++] = a.id; ag[k++] = a.dueno;
     ag[k++] = r(a.x, 4); ag[k++] = r(a.y, 4); ag[k++] = r(a.a, 3);
     ag[k++] = r(a.f, 1); ag[k++] = r(a.A, 4); ag[k++] = r(a.fm, 1);
     ag[k++] = r(Math.min(1, a.wPF), 3); ag[k++] = a.mudo ? 1 : 0;
-    ag[k++] = a.disp ? 1 : 0; a.disp = false;        /* el disparo viaja en un solo cuadro */
+    ag[k++] = a.disp ? 1 : 0;
+    ag[k++] = r(q ? Math.hypot(a.A, q.A) : a.A, 4);
+    if (q) capas.push(a.id, a.dueno, r(a.x, 4), r(a.y, 4), r(q.f, 1), r(q.A, 4), r(q.fm, 1), r(Math.min(1, a.wPF), 3), a.disp ? 1 : 0, q.voz, r(q.color, 3));
+    a.disp = false;                                   /* el disparo viaja en un solo cuadro */
   }
-  return { v: 4, paso: this.pasos,
+  return { v: 5, paso: this.pasos, camposCapa: CAMPOS_CAPA, capas,
            conj: { rolloff: c.rolloff, blur: c.blur, tauF: c.tauF, tauA: c.tauA, ancho: c.ancho,
                    gx: r(c.gx || 0, 3), gy: r(c.gy == null ? 0.5 : c.gy, 3), gf: r(c.gf || 0, 3) },
            laptops, campos: CAMPOS, agentes: ag };
 };
 
 raiz.Enjambres = Object.assign(raiz.Enjambres || {}, {
-  Modelo, PARAMS, CONJUNTO, ALIAS_CEDE, SILENCIO_DB, CAMPOS, MAPEOS, NOMBRE_MAPEO, VOCES, NOMBRE_VOZ, AFINACIONES, NOMBRE_AFINACION, afinar, DT, MAX_AGENTES_LAPTOP, colorDe, frecuencia, omegaDe, reflejar,
+  Modelo, PARAMS, CONJUNTO, ALIAS_CEDE, SILENCIO_DB, CAMPOS, CAMPOS_CAPA, MATERIAL, MAPEOS, NOMBRE_MAPEO, VOCES, NOMBRE_VOZ, AFINACIONES, NOMBRE_AFINACION, afinar, DT, MAX_AGENTES_LAPTOP, colorDe, frecuencia, omegaDe, reflejar,
 });
 }
 EnjambresModelo(typeof self !== "undefined" ? self : globalThis);

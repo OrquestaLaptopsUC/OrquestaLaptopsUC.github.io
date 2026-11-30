@@ -5,9 +5,9 @@
    La instantánea que la maestra difunde ~30 veces por segundo, en
    binario (un mensaje WebSocket binario por cuadro). Little-endian.
 
-   CABECERA (41 bytes)
+   CABECERA (43 bytes)
      0  u8   0x45 ('E')
-     1  u8   versión = 4   (las páginas de las versiones 1 y 2 descartan estos cuadros, y al revés)
+     1  u8   versión = 5   (las páginas de las versiones 1 y 2 descartan estos cuadros, y al revés)
      2  u32  número de paso
      6  f32  DBAP: caída (dB por doble distancia)
     10  f32  DBAP: difuminado
@@ -17,6 +17,7 @@
     26  u8   cantidad de laptops  (L)
     27  u16  cantidad de agentes  (N)
     29  f32  imán general del director: x      33  f32  y      37  f32  fuerza (0 = sin imán)
+    41  u16  cantidad de capas (K): agentes que, en el cruce entre dos etapas, todavía suenan con el material anterior
 
    LAPTOP (13 bytes) × L
      u8  número (0 = maestra)      u8  banderas (bit 0: maestra)
@@ -36,19 +37,24 @@
      u8  A: 0 = silencio; si no, A en dB = −(255 − q) · 0,375   (hasta −95 dB)
      u8  tens = tensión · 255        (ω de fricción: desorden local, mueve el timbre)
 
+   CAPA (16 bytes) × K, después de los agentes
+     u16 id   u8 dueño   u8 banderas (bit 1: disparó)   u16 x   u16 y   u16 f   u16 fm
+     u8  A    u8 tens    u8 voz (índice en VOCES)       u8 color · 255
+
    decodificar() devuelve lo mismo que Modelo.instantanea(), así el
    motor de sonido y el dibujo no saben si el cuadro vino en binario.
    ============================================================ */
 function EnjambresProtocolo(raiz) {
 "use strict";
 
-const MAGIA = 0x45, VERSION = 4;
-const CAB = 41, POR_LAPTOP = 13, POR_AGENTE = 15;
+const MAGIA = 0x45, VERSION = 5;
+const CAB = 43, POR_CAPA = 16, POR_LAPTOP = 13, POR_AGENTE = 15;
 const VOCES = ["seno", "ring", "fm", "resonador", "pulsos"];
 const u8 = v => Math.max(0, Math.min(255, Math.round(v * 255)));
 const F0 = 10, LOG_F = Math.log(2400);          /* 10 Hz · 2400 = 24 kHz */
 const PASO_DB = 0.375;
-const CAMPOS = ["id", "dueno", "x", "y", "a", "f", "A", "fm", "tens", "mudo", "disp"];
+const CAMPOS = ["id", "dueno", "x", "y", "a", "f", "A", "fm", "tens", "mudo", "disp", "Av"];
+const CAMPOS_CAPA = ["id", "dueno", "x", "y", "f", "A", "fm", "tens", "disp", "voz", "color"];
 const DOS_PI = 2 * Math.PI;
 
 const u16 = v => Math.max(0, Math.min(65535, Math.round(v * 65535)));
@@ -61,12 +67,14 @@ function qA(A) {
 const dA = q => q === 0 ? 0 : Math.pow(10, -(255 - q) * PASO_DB / 20);
 const hex = (r, g, b) => "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
 
-function bytes(nLaptops, nAgentes) { return CAB + nLaptops * POR_LAPTOP + nAgentes * POR_AGENTE; }
+function bytes(nLaptops, nAgentes, nCapas) { return CAB + nLaptops * POR_LAPTOP + nAgentes * POR_AGENTE + (nCapas || 0) * POR_CAPA; }
 
 /* inst: lo que devuelve Modelo.instantanea() → ArrayBuffer */
 function codificar(inst) {
   const L = inst.laptops.length, C = inst.campos.length, N = inst.agentes.length / C;
-  const buf = new ArrayBuffer(bytes(L, N)), d = new DataView(buf);
+  const Q = inst.capas || [], CQ = CAMPOS_CAPA.length, K = Q.length / CQ;
+  const buf = new ArrayBuffer(bytes(L, N, K)), d = new DataView(buf);
+  d.setUint16(41, K, true);
   d.setUint8(0, MAGIA); d.setUint8(1, VERSION);
   d.setUint32(2, inst.paso >>> 0, true);
   d.setFloat32(6, inst.conj.rolloff, true); d.setFloat32(10, inst.conj.blur, true);
@@ -102,6 +110,14 @@ function codificar(inst) {
     d.setUint8(o + 14, u8(A[i + 8]));
     o += POR_AGENTE;
   }
+  for (let i = 0; i < Q.length; i += CQ) {
+    d.setUint16(o, Q[i], true); d.setUint8(o + 2, Q[i + 1]); d.setUint8(o + 3, Q[i + 8] ? 2 : 0);
+    d.setUint16(o + 4, u16((Q[i + 2] + 1) / 2), true); d.setUint16(o + 6, u16(Q[i + 3]), true);
+    d.setUint16(o + 8, qf(Q[i + 4]), true); d.setUint16(o + 10, qf(Q[i + 6]), true);
+    d.setUint8(o + 12, qA(Q[i + 5])); d.setUint8(o + 13, u8(Q[i + 7]));
+    d.setUint8(o + 14, Math.max(0, VOCES.indexOf(Q[i + 9]))); d.setUint8(o + 15, u8(Q[i + 10]));
+    o += POR_CAPA;
+  }
   return buf;
 }
 
@@ -110,8 +126,8 @@ function decodificar(buf) {
   if (!buf || buf.byteLength < CAB) return null;
   const d = new DataView(buf);
   if (d.getUint8(0) !== MAGIA || d.getUint8(1) !== VERSION) return null;
-  const L = d.getUint8(26), N = d.getUint16(27, true);
-  if (buf.byteLength !== bytes(L, N)) return null;
+  const L = d.getUint8(26), N = d.getUint16(27, true), K = d.getUint16(41, true);
+  if (buf.byteLength !== bytes(L, N, K)) return null;
   const inst = {
     v: VERSION, paso: d.getUint32(2, true),
     conj: { rolloff: d.getFloat32(6, true), blur: d.getFloat32(10, true),
@@ -142,7 +158,21 @@ function decodificar(buf) {
     A[j + 8] = d.getUint8(o + 14) / 255;
     A[j + 9] = d.getUint8(o + 3) & 1;
     A[j + 10] = d.getUint8(o + 3) >> 1 & 1;
+    A[j + 11] = A[j + 6];
     o += POR_AGENTE;
+  }
+  /* las capas del cruce; Av de cada agente suma la suya, para que al dibujar no parpadee */
+  const Q = inst.capas = new Array(K * CAMPOS_CAPA.length), fila = K ? new Map() : null;
+  inst.camposCapa = CAMPOS_CAPA;
+  if (K) for (let j = 0; j < A.length; j += CAMPOS.length) fila.set(A[j], j);
+  for (let i = 0, j = 0; i < K; i++, j += CAMPOS_CAPA.length) {
+    Q[j] = d.getUint16(o, true); Q[j + 1] = d.getUint8(o + 2);
+    Q[j + 2] = d.getUint16(o + 4, true) / 65535 * 2 - 1; Q[j + 3] = d.getUint16(o + 6, true) / 65535;
+    Q[j + 4] = df(d.getUint16(o + 8, true)); Q[j + 5] = dA(d.getUint8(o + 12)); Q[j + 6] = df(d.getUint16(o + 10, true));
+    Q[j + 7] = d.getUint8(o + 13) / 255; Q[j + 8] = d.getUint8(o + 3) >> 1 & 1;
+    Q[j + 9] = VOCES[d.getUint8(o + 14)] || "seno"; Q[j + 10] = d.getUint8(o + 15) / 255;
+    const m = fila.get(Q[j]); if (m != null) A[m + 11] = Math.hypot(A[m + 6], Q[j + 5]);
+    o += POR_CAPA;
   }
   return inst;
 }

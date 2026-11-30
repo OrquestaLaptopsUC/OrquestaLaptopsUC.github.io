@@ -1,5 +1,5 @@
 /* ============================================================
-   ENJAMBRES 2 · sonido
+   ENJAMBRES · versión de concierto · sonido
    Orquesta de Laptops UC (OLUC) · IEE2003
 
    Motor de síntesis que corre en CADA laptop (y en la maestra, que
@@ -289,11 +289,28 @@ Motor.prototype.actualizar = function (inst) {
   const q = { f: 0, fm: 0, tens: 0, color: 0, disp: 0, nyq: ctx.sampleRate / 2 };
 
   const C = inst.campos.length, A = inst.agentes, vistos = new Set();
-  for (let i = 0; i < A.length; i += C) {
-    const id = A[i], x = A[i + 2], y = A[i + 3], amp = A[i + 6];
-    const l = lap.get(A[i + 1]), tipo = l && l.voz || "seno";
-    q.f = Math.min(nyq, Math.max(20, A[i + 5])); q.fm = Math.min(nyq, Math.max(1, A[i + 7]));
-    q.tens = A[i + 8]; q.disp = A[i + 10]; q.color = l ? l.color : 0;
+  /* CRUCE entre etapas: mientras dura, cada agente trae además una CAPA con el material de la etapa
+     anterior, que se apaga. La voz que ya sonaba pasa a ser esa capa (sigue sin cortes, clave "c" + id)
+     y el material nuevo entra en una voz nueva, desde cero.                                          */
+  const Q = inst.capas || [], CQ = Q.length ? inst.camposCapa.length : 1;
+  for (let i = 0; i < Q.length; i += CQ) {
+    const id = Q[i], vieja = this.voces.get(id);
+    if (vieja && !this.voces.has("c" + id) && vieja.tipo === Q[i + 9]) { this.voces.delete(id); vieja.id = "c" + id; this.voces.set(vieja.id, vieja); }
+  }
+  const NA = A.length / C, total = NA + Q.length / CQ;
+  for (let n = 0; n < total; n++) {
+    let id, x, y, amp, tipo;
+    if (n < NA) {
+      const i = n * C, l = lap.get(A[i + 1]);
+      id = A[i]; x = A[i + 2]; y = A[i + 3]; amp = A[i + 6]; tipo = l && l.voz || "seno";
+      q.f = Math.min(nyq, Math.max(20, A[i + 5])); q.fm = Math.min(nyq, Math.max(1, A[i + 7]));
+      q.tens = A[i + 8]; q.disp = A[i + 10]; q.color = l ? l.color : 0;
+    } else {
+      const i = (n - NA) * CQ;
+      id = "c" + Q[i]; x = Q[i + 2]; y = Q[i + 3]; amp = Q[i + 5]; tipo = Q[i + 9];
+      q.f = Math.min(nyq, Math.max(20, Q[i + 4])); q.fm = Math.min(nyq, Math.max(1, Q[i + 6]));
+      q.tens = Q[i + 7]; q.disp = Q[i + 8]; q.color = Q[i + 10];
+    }
     vistos.add(id);
 
     gc.fill(0);

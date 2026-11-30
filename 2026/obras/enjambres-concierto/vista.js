@@ -122,7 +122,7 @@ Vista.prototype.alimentar = function (cuadro) {
     h.x[h.k] = A[i + 2]; h.y[h.k] = A[i + 3]; h.k = (h.k + 1) % T_MAX; if (h.n < T_MAX) h.n++;
     h.visto = marca;
     if (A[i + 10] && !A[i + 9] && this.destellos.length < 400)
-      this.destellos.push({ x: A[i + 2], y: A[i + 3], c: color.get(A[i + 1]) || "#ffffff", t: ahora, a: A[i + 6] });
+      this.destellos.push({ x: A[i + 2], y: A[i + 3], c: color.get(A[i + 1]) || "#ffffff", t: ahora, a: A[i + 11] });
   }
   if (this.hist.size > A.length / C) for (const [id, h] of this.hist) if (h.visto !== marca) this.hist.delete(id);
 
@@ -130,9 +130,9 @@ Vista.prototype.alimentar = function (cuadro) {
   const { dbap, puntosDeSalida } = raiz.Enjambres;
   const P = puntosDeSalida(cuadro), g = new Float64Array(P.length), suma = new Map();
   if (P.length) for (let i = 0; i < A.length; i += C) {
-    if (A[i + 9] || !(A[i + 6] > 0)) continue;
+    if (A[i + 9] || !(A[i + 11] > 0)) continue;
     dbap(A[i + 2], A[i + 3], P, cuadro.conj.rolloff, cuadro.conj.blur, g);
-    const a2 = A[i + 6] * A[i + 6];
+    const a2 = A[i + 11] * A[i + 11];
     for (let k = 0; k < P.length; k++) suma.set(P[k].n, (suma.get(P[k].n) || 0) + g[k] * g[k] * a2);
   }
   for (const l of cuadro.laptops) {
@@ -258,7 +258,7 @@ Vista.prototype.dibujar = function (cuadro, opc) {
       dbap(A[i + 2], A[i + 3], P, cuadro.conj.rolloff, cuadro.conj.blur, ge);
       let s2 = 0, kmax = mios[0];
       for (const k of mios) { s2 += ge[k] * ge[k]; if (ge[k] > ge[kmax]) kmax = k; }
-      const v = Math.sqrt(s2) * amplitudVisible(A[i + 6], A[i + 1]);
+      const v = Math.sqrt(s2) * amplitudVisible(A[i + 11], A[i + 1]);
       if (v < 0.05) continue;
       g.strokeStyle = alfa(le.c, Math.min(0.5, v * 0.5));
       g.lineWidth = 0.5 + 1.2 * v;
@@ -300,7 +300,7 @@ Vista.prototype.dibujar = function (cuadro, opc) {
   for (let i = 0; i < A.length; i += C) {
     const h = this.hist.get(A[i]), col = color.get(A[i + 1]);
     if (!h || !col || h.n < 2) continue;
-    const n = Math.min(h.n, largo), mudo = A[i + 9], amp = mudo ? 0.15 : 0.35 + 0.65 * amplitudVisible(A[i + 6], A[i + 1]);
+    const n = Math.min(h.n, largo), mudo = A[i + 9], amp = mudo ? 0.15 : 0.35 + 0.65 * amplitudVisible(A[i + 11], A[i + 1]);
     for (let b = 0; b < 3; b++) {
       const desde = Math.floor(n * b / 3), hasta = Math.min(n - 1, Math.floor(n * (b + 1) / 3));
       if (hasta <= desde) continue;
@@ -325,7 +325,7 @@ Vista.prototype.dibujar = function (cuadro, opc) {
       g.globalCompositeOperation = "lighter";
       continue;
     }
-    const amp = amplitudVisible(A[i + 6], A[i + 1]), mio = A[i + 1] === elegida && !pr;
+    const amp = amplitudVisible(A[i + 11], A[i + 1]), mio = A[i + 1] === elegida && !pr;
     const R = tam * (2.6 + 5.5 * amp);
     g.globalAlpha = (opc.atenuar ? 0.35 : 1) * (0.4 + 0.6 * amp);
     g.drawImage(this.sprite(col), X - R, Y - R, 2 * R, 2 * R);

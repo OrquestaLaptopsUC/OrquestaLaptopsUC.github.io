@@ -2,7 +2,7 @@
    La escribe la app Enjambres Director al apretar "guardar" en la maestra; se puede editar a mano con cuidado. */
 window.ENJAMBRES_PARTITURA = {
  "v": 2,
- "mod": 1795797874260,
+ "mod": 1796060273765,
  "eventos": [
   {
    "id": "m1",
@@ -24,13 +24,6 @@ window.ENJAMBRES_PARTITURA = {
    "dur": 14,
    "para": "todos",
    "texto": "Más agentes, más caos."
-  },
-  {
-   "id": "m4",
-   "t": 372,
-   "dur": 16,
-   "para": "todos",
-   "texto": "Quita agentes de a uno."
   }
  ],
  "etapas": [
@@ -84,7 +77,7 @@ window.ENJAMBRES_PARTITURA = {
    "id": "e2",
    "t": 60,
    "nombre": "Bandada",
-   "rampa": 10,
+   "rampa": 15,
    "maxAgentes": 6,
    "texto": "Hasta 6 agentes.\nFORMA: júntalos o sepáralos.\nSINCRONÍA: que se afinen.",
    "director": "DER · adelanta la mano de a poco (κ de 0 a 1): los enjambres empiezan a verse y a afinarse entre sí.\nIZQ · reúne a todos en un punto y espera el unísono; baja la mano y deja que se dispersen. Repite en otro lugar del arco.",
@@ -135,7 +128,7 @@ window.ENJAMBRES_PARTITURA = {
    "id": "e3",
    "t": 130,
    "nombre": "Pulso",
-   "rampa": 6,
+   "rampa": 15,
    "maxAgentes": 6,
    "texto": "PULSO: de «cada uno» a «en fase», de a poco.\nIMÁN: lleva tus agentes a otras laptops.",
    "director": "IZQ · abajo: los imanes son de los intérpretes.\nDER · adelante (κ alto) para que el pulso se contagie entre enjambres; hacia el final, mano a la izquierda (orden): debe oírse un pulso común. Altura: crece hasta tres cuartos.",
@@ -178,7 +171,7 @@ window.ENJAMBRES_PARTITURA = {
    "id": "e4",
    "t": 200,
    "nombre": "Turbulencia",
-   "rampa": 8,
+   "rampa": 12,
    "maxAgentes": 10,
    "texto": "Hasta 10 agentes.\nMOVIMIENTO: hacia el caos.\nFORMA: sepáralos. TIMBRE: color y nivel.",
    "director": "DER · a la derecha (caos) y arriba: el peak va hacia 4:00. Últimos 10 s: vuelve al centro.\nIZQ · imán fuerte: arrastra la masa de un extremo al otro del arco y suéltala de golpe.",
@@ -235,9 +228,9 @@ window.ENJAMBRES_PARTITURA = {
    "id": "e5",
    "t": 270,
    "nombre": "Tres a la vez",
-   "rampa": 10,
+   "rampa": 15,
    "maxAgentes": 7,
-   "texto": "Hasta 7 agentes.\nMOVIMIENTO y FORMA.\nEscucha a los otros grupos.",
+   "texto": "Baja a 7 agentes, de a uno.\nMOVIMIENTO y FORMA.\nEscucha a los otros grupos.",
    "director": "IZQ · lleva el imán de un grupo a otro: los agentes cambian de parlantes pero conservan su voz; mezcla los tres timbres al centro y vuelve a separarlos.\nDER · atrás (κ bajo) para que los grupos no se fundan; al centro. En los últimos 15 s, adelante (κ = 1).",
    "cede": [
     "movimiento",
@@ -304,7 +297,7 @@ window.ENJAMBRES_PARTITURA = {
    "id": "e6",
    "t": 345,
    "nombre": "Disolución",
-   "rampa": 10,
+   "rampa": 20,
    "maxAgentes": 4,
    "texto": "Baja a 4 agentes, de a uno.\nFORMA: juntos.",
    "director": "IZQ · imán al centro, arriba: todo converge en un acorde.\nDER · a la izquierda (orden), adelante (κ = 1); baja la altura muy lentamente.",
@@ -347,10 +340,10 @@ window.ENJAMBRES_PARTITURA = {
    "id": "e7",
    "t": 395,
    "nombre": "Fin",
-   "rampa": 3,
+   "rampa": 10,
    "maxAgentes": 0,
-   "texto": "No toques nada.",
-   "director": "DER · baja hasta el silencio junto con el último agente.\nIZQ · baja. Manos abajo.",
+   "texto": "Quita todos tus agentes, de a uno.",
+   "director": "DER · baja hasta el silencio mientras se van los últimos agentes.\nIZQ · baja. Manos abajo.",
    "cede": [],
    "vals": {
     "vNoise": 0.03,

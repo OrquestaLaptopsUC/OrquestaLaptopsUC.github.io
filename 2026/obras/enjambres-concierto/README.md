@@ -15,7 +15,7 @@ Versión de concierto de Enjambres para la Orquesta de Laptops UC. Parte de la v
 
 **Con navegador** (como antes): `Servidor Enjambres` de la versión 1, y en la maestra cambiar la dirección a `http://localhost:8080/2026/obras/enjambres-concierto/maestra.html`; cada laptop abre `192.168.0.100:8080/2026/obras/enjambres-concierto/`. En Chrome la maestra puede leer el Gametrak (Gamepad API). Con doble clic (`file://`) `maestra.html` corre sola con laptops simuladas, e `index.html` permite ensayar sola o solo, también con las etapas.
 
-Los cuadros llevan versión 4: las páginas de las versiones 1 y 2 los descartan, y al revés.
+Los cuadros llevan versión 5: las páginas de las versiones 1 y 2 los descartan, y al revés.
 
 ## La partitura
 
@@ -30,11 +30,11 @@ Cada etapa:
 | `t`, `nombre` | cuándo empieza (segundos) y cómo se llama; dura hasta la siguiente |
 | `texto` | lo que leen los intérpretes en su pantalla mientras dura |
 | `director` | lo que lee el director: qué hacer con cada mano |
-| `rampa` | segundos para llegar a los valores de la etapa |
+| `rampa` | segundos que dura el cruce desde la etapa anterior: el material que venía sonando (mapeo, voz, registro) se apaga mientras el nuevo entra, y los valores de comportamiento llegan de a poco |
 | `cede` | lo que maneja cada laptop: `movimiento`, `forma`, `sincronia`, `registro`, `timbre`, `pulso`, `iman`, `todo`, o parámetros sueltos (`voz`, `mapeo`, `color`, `vNoise`…). El resto lo rige la maestra |
 | `vals` | valores: para lo retenido, el que rige; para lo cedido, el punto de partida |
 | `limites` | `{parámetro: [mín, máx]}`: rango permitido de lo cedido (se ve como la zona clara del pad) |
-| `maxAgentes` | tope por laptop; si alguien tiene más, se le quita uno por segundo |
+| `maxAgentes` | tope por laptop: impide agregar más. Nadie quita agentes por el intérprete: si le sobran, su pantalla dice "quita N" y lo hace a mano |
 | `conj` | parámetros del conjunto (`kappa`); el Gametrak, si está activo, manda sobre esto |
 | `grupos` | las laptops se reparten en grupos (bloques del arco o `"reparto": "alternado"`) y cada grupo recibe valores fijos |
 | `espera` | al terminar, el reloj se detiene hasta que el director avance |
