@@ -1,0 +1,680 @@
+{
+  "laptop": "Laptop 09",
+  "fin": "07:42",
+  "presets": [
+    {
+      "en": "00:00",
+      "numero": 2
+    },
+    {
+      "en": "00:44.5",
+      "numero": 1
+    },
+    {
+      "en": "01:00",
+      "numero": 7
+    },
+    {
+      "en": "01:14",
+      "numero": 5
+    },
+    {
+      "en": "01:34",
+      "numero": 6
+    },
+    {
+      "en": "01:49",
+      "numero": 4
+    },
+    {
+      "en": "02:07",
+      "numero": 7
+    },
+    {
+      "en": "02:47.5",
+      "numero": 2
+    },
+    {
+      "en": "03:15.25",
+      "numero": 4
+    },
+    {
+      "en": "03:57",
+      "numero": 7
+    },
+    {
+      "en": "04:19",
+      "numero": 6
+    },
+    {
+      "en": "04:47.5",
+      "numero": 1
+    },
+    {
+      "en": "05:12",
+      "numero": 2
+    },
+    {
+      "en": "05:25",
+      "numero": 6
+    },
+    {
+      "en": "05:59.5",
+      "numero": 2
+    },
+    {
+      "en": "06:23",
+      "numero": 4
+    },
+    {
+      "en": "06:51.25",
+      "numero": 7
+    }
+  ],
+  "instrucciones": [
+    {
+      "en": "00:00",
+      "titulo": "Quietud",
+      "texto": "Quieto."
+    },
+    {
+      "en": "00:23",
+      "titulo": "Acercar y alejar el rostro",
+      "texto": "Acerca y aleja el rostro.",
+      "imagen": "gestos/02_rostro_distancia.png"
+    },
+    {
+      "en": "00:48",
+      "titulo": "Negar con la cabeza",
+      "texto": "Niega con la cabeza.",
+      "imagen": "gestos/01_cabeza_negacion.png"
+    },
+    {
+      "en": "01:04",
+      "titulo": "Balancear el torso",
+      "texto": "Balancea el torso de lado a lado.",
+      "imagen": "gestos/03_torso_pendulo.png"
+    },
+    {
+      "en": "01:18",
+      "titulo": "Arco con el brazo derecho",
+      "texto": "Brazo derecho: arco de izquierda a derecha.",
+      "imagen": "gestos/07_arco_brazo_derecho.png"
+    },
+    {
+      "en": "01:36",
+      "titulo": "Brazo derecho libre",
+      "texto": "Mueve libremente el brazo derecho.",
+      "imagen": "gestos/04_brazo_derecho_libre.png"
+    },
+    {
+      "en": "01:45",
+      "titulo": "Balancear el torso",
+      "texto": "Balancea el torso de lado a lado.",
+      "imagen": "gestos/03_torso_pendulo.png"
+    },
+    {
+      "en": "02:11",
+      "titulo": "Dedos de la mano derecha",
+      "texto": "Mueve los dedos de la mano derecha cerca de la cámara.",
+      "imagen": "gestos/10_dedos_mano_derecha.png"
+    },
+    {
+      "en": "02:51",
+      "titulo": "Acercar el computador",
+      "texto": "Levanta el computador y acércalo al rostro.",
+      "imagen": "gestos/13_acercar_computador.png"
+    },
+    {
+      "en": "03:19",
+      "titulo": "Pararse, alejarse y acercarse",
+      "texto": "Párate, aléjate y vuelve a acercarte un poco.",
+      "imagen": "gestos/14_pararse_y_desplazarse.png"
+    },
+    {
+      "en": "03:57",
+      "titulo": "Quietud",
+      "texto": "Regresa despacio y siéntate. Luego, quieto."
+    },
+    {
+      "en": "04:23",
+      "titulo": "Acercar el computador",
+      "texto": "Levanta el computador y acércalo al rostro.",
+      "imagen": "gestos/13_acercar_computador.png"
+    },
+    {
+      "en": "04:51",
+      "titulo": "Dedos de la mano derecha",
+      "texto": "Mueve los dedos de la mano derecha cerca de la cámara.",
+      "imagen": "gestos/10_dedos_mano_derecha.png"
+    },
+    {
+      "en": "05:12",
+      "titulo": "Quietud",
+      "texto": "Quieto."
+    },
+    {
+      "en": "05:30",
+      "titulo": "Arco con ambos brazos",
+      "texto": "Ambos brazos: arco de izquierda a derecha.",
+      "imagen": "gestos/09_arco_ambos_brazos.png"
+    },
+    {
+      "en": "05:50",
+      "titulo": "Arco con el brazo derecho",
+      "texto": "Brazo derecho: arco de izquierda a derecha.",
+      "imagen": "gestos/07_arco_brazo_derecho.png"
+    },
+    {
+      "en": "06:27",
+      "titulo": "Brazo derecho libre",
+      "texto": "Mueve libremente el brazo derecho.",
+      "imagen": "gestos/04_brazo_derecho_libre.png"
+    },
+    {
+      "en": "06:55",
+      "titulo": "Acercar el computador",
+      "texto": "Levanta el computador y acércalo al rostro.",
+      "imagen": "gestos/13_acercar_computador.png"
+    },
+    {
+      "en": "07:20",
+      "titulo": "Bajar el computador",
+      "texto": "Bajar muy lentamente el computador. Luego quieto."
+    }
+  ],
+  "movimiento": [
+    {
+      "en": "00:00",
+      "estado": "quieto"
+    },
+    {
+      "en": "00:23",
+      "estado": "muevete"
+    },
+    {
+      "en": "00:27",
+      "estado": "quieto"
+    },
+    {
+      "en": "00:29",
+      "estado": "muevete"
+    },
+    {
+      "en": "00:33",
+      "estado": "quieto"
+    },
+    {
+      "en": "00:38",
+      "estado": "muevete"
+    },
+    {
+      "en": "00:41",
+      "estado": "quieto"
+    },
+    {
+      "en": "00:45",
+      "estado": "muevete"
+    },
+    {
+      "en": "00:46",
+      "estado": "quieto"
+    },
+    {
+      "en": "00:48",
+      "estado": "muevete"
+    },
+    {
+      "en": "00:50.5",
+      "estado": "quieto"
+    },
+    {
+      "en": "00:56.5",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:01.5",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:02.5",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:04",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:06.25",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:10.25",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:13.25",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:15.25",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:18",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:21.75",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:24.75",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:28.75",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:31.75",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:33.75",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:36",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:39",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:43",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:46.55",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:48.6",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:52.25",
+      "estado": "quieto"
+    },
+    {
+      "en": "01:55.3",
+      "estado": "muevete"
+    },
+    {
+      "en": "01:58.05",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:01.55",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:05.95",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:10",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:12.55",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:15.85",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:19.75",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:21.5",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:23.5",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:25.75",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:29.65",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:31.55",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:38.1",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:42.9",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:44.85",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:47.75",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:50.4",
+      "estado": "quieto"
+    },
+    {
+      "en": "02:53",
+      "estado": "muevete"
+    },
+    {
+      "en": "02:59",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:03",
+      "estado": "muevete"
+    },
+    {
+      "en": "03:05",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:06",
+      "estado": "muevete"
+    },
+    {
+      "en": "03:09",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:10",
+      "estado": "muevete"
+    },
+    {
+      "en": "03:13",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:19",
+      "estado": "muevete"
+    },
+    {
+      "en": "03:24.25",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:29",
+      "estado": "muevete"
+    },
+    {
+      "en": "03:35.25",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:39",
+      "estado": "muevete"
+    },
+    {
+      "en": "03:43.75",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:49",
+      "estado": "muevete"
+    },
+    {
+      "en": "03:55",
+      "estado": "quieto"
+    },
+    {
+      "en": "03:57",
+      "estado": "quieto",
+      "texto": "Transición",
+      "color": "#E9A93D"
+    },
+    {
+      "en": "04:23",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:23.4",
+      "estado": "muevete"
+    },
+    {
+      "en": "04:25.4",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:28.75",
+      "estado": "muevete"
+    },
+    {
+      "en": "04:29.85",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:36.2",
+      "estado": "muevete"
+    },
+    {
+      "en": "04:39.5",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:41.35",
+      "estado": "muevete"
+    },
+    {
+      "en": "04:44.95",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:47.45",
+      "estado": "muevete"
+    },
+    {
+      "en": "04:48.8",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:49.85",
+      "estado": "muevete"
+    },
+    {
+      "en": "04:52.65",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:55.25",
+      "estado": "muevete"
+    },
+    {
+      "en": "04:56.6",
+      "estado": "quieto"
+    },
+    {
+      "en": "04:59.55",
+      "estado": "muevete"
+    },
+    {
+      "en": "05:05",
+      "estado": "quieto"
+    },
+    {
+      "en": "05:10.1",
+      "estado": "muevete"
+    },
+    {
+      "en": "05:11.35",
+      "estado": "quieto"
+    },
+    {
+      "en": "05:12",
+      "estado": "quieto",
+      "texto": "Transición",
+      "color": "#E9A93D"
+    },
+    {
+      "en": "05:30",
+      "estado": "muevete"
+    },
+    {
+      "en": "05:31.5",
+      "estado": "quieto"
+    },
+    {
+      "en": "05:39.5",
+      "estado": "muevete"
+    },
+    {
+      "en": "05:41",
+      "estado": "quieto"
+    },
+    {
+      "en": "05:54",
+      "estado": "muevete"
+    },
+    {
+      "en": "05:57",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:01",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:07",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:09",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:10",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:13",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:19",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:23",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:24",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:26",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:29.8",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:36.05",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:39.1",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:43.4",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:46.8",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:48.5",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:51.8",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:54.5",
+      "estado": "muevete"
+    },
+    {
+      "en": "06:57",
+      "estado": "quieto"
+    },
+    {
+      "en": "06:58.5",
+      "estado": "muevete"
+    },
+    {
+      "en": "07:02.75",
+      "estado": "quieto"
+    },
+    {
+      "en": "07:09.35",
+      "estado": "muevete"
+    },
+    {
+      "en": "07:10.5",
+      "estado": "quieto"
+    },
+    {
+      "en": "07:13.3",
+      "estado": "muevete"
+    },
+    {
+      "en": "07:18.2",
+      "estado": "quieto"
+    },
+    {
+      "en": "07:20",
+      "estado": "quieto",
+      "texto": "Transición",
+      "color": "#E9A93D"
+    }
+  ],
+  "samples": [
+    {
+      "en": "00:00",
+      "numero": 1
+    },
+    {
+      "en": "03:50",
+      "numero": 2
+    },
+    {
+      "en": "05:07",
+      "numero": 3
+    },
+    {
+      "en": "06:56",
+      "numero": 4
+    }
+  ]
+}

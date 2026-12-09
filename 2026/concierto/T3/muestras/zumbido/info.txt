@@ -1,0 +1,2 @@
+24 0.2857
+# nota_midi_original nivel | entrada 9.00-17.00 s, bucle 17.00-20.60 s del archivo elegido

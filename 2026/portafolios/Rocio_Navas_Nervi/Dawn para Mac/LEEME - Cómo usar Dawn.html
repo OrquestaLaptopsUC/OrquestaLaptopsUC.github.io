@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawn para Mac · cómo usarlo</title>
+<style>
+  :root { --ink: #1B1A24; --ink-2: #4A4858; --bg: #FBFAF7; --line: #E4E0D8; --nar: #EE7B30; --vio: #4F3FD9; --ok: #1E8A55; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 60px; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .lead { color: var(--ink-2); margin: 0 0 28px; font-size: 1.05rem; }
+  h2 { font-size: 1.2rem; margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+  ol, ul { padding-left: 1.3em; margin: 8px 0; }
+  li { margin: 6px 0; }
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 6px; }
+  .app { border-radius: 14px; padding: 14px 16px; color: #fff; }
+  .app b { display: block; font-size: 1.1rem; }
+  .app.dir { background: var(--nar); color: #2B1406; }
+  .app.int { background: var(--vio); }
+  .nota { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+  .ruta { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); font-weight: 600; }
+  td:first-child { width: 34%; font-weight: 600; }
+  code, kbd { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: #EFECE6; border-radius: 5px; padding: 1px 5px; }
+  small { color: var(--ink-2); }
+  @media (max-width: 560px) { .apps { grid-template-columns: 1fr; } td:first-child { width: 40%; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dawn para Mac</h1>
+  <p class="lead">Dos apps para tocar <i>Dawn of Computer Music</i> en red. La directora abre la suya y todas las laptops de la misma red Wi-Fi entran solas; todo lo que ella hace llega al instante a las demás.</p>
+
+  <div class="apps">
+    <div class="app dir"><b>Dawn Directora</b>La abre solo la directora. Es el servidor: da la partida, marca las partes del mov. II y ve quién está conectado.</div>
+    <div class="app int"><b>Dawn Intérprete</b>La abre cada intérprete. Busca sola a la directora y abre la página para tocar, ya conectada.</div>
+  </div>
+
+  <h2>La primera vez (una vez por laptop)</h2>
+  <ol>
+    <li><b>Arrastra la app a Aplicaciones</b> (la directora, Dawn Directora; los intérpretes, Dawn Intérprete).</li>
+    <li><b>Ábrela con doble clic.</b> macOS avisa que no puede verificarla porque no está firmada por Apple: cierra ese aviso, abre <span class="ruta">Ajustes del Sistema › Privacidad y seguridad</span>, baja hasta el final y aprieta <b>Abrir igualmente</b> (pide tu contraseña). Pasa una sola vez.</li>
+    <li>Cuando pregunte si puede <b>buscar dispositivos en tu red local</b>: <b>Permitir</b>. Sin ese permiso no encuentra a la directora.</li>
+    <li>En la laptop de la directora, si macOS pregunta si Dawn Directora puede <b>aceptar conexiones entrantes</b>: <b>Permitir</b>.</li>
+  </ol>
+  <p><small>Se ve mejor con Google Chrome instalado: la app abre su propia ventana de Chrome, sin pestañas. Sin Chrome, se abre en el navegador que tengas.</small></p>
+
+  <h2>En cada ensayo y en el concierto</h2>
+  <ol>
+    <li>Todas las laptops en <b>la misma red Wi-Fi</b>, con cargador.</li>
+    <li>La directora abre <b>Dawn Directora</b>. Su pantalla muestra su dirección (por ejemplo <code>192.168.0.10</code>) y la lista de laptops conectadas.</li>
+    <li>Cada intérprete abre <b>Dawn Intérprete</b> y elige su número de laptop. Arriba dice <b>En red</b>: levanta la mano izquierda.</li>
+    <li>La directora aprieta <b>Empezar a todos</b>: cuenta de 5 segundos y todos parten juntos. En el movimiento II, <kbd>Espacio</kbd> pasa a la parte siguiente y <kbd>Retroceso</kbd> la deshace; cada laptop lo ve al instante.</li>
+    <li>Quien abre la app tarde, recarga o se corta, vuelve sola y entra en el punto y la parte en que va el ensamble.</li>
+    <li>Para terminar, se cierra la ventana: la app se cierra sola. La directora puede apretar <b>Apagar servidor</b> (si solo cierra su ventana, el servidor espera un minuto por si la vuelve a abrir).</li>
+  </ol>
+  <div class="nota">La laptop no se duerme mientras la app está abierta. Si se cierra por accidente, basta con volver a abrirla: lo decidido queda guardado.</div>
+
+  <h2>Si una laptop no se conecta</h2>
+  <p>La pantalla del intérprete dice qué pasa:</p>
+  <table>
+    <tr><th>Dice</th><th>Qué hacer</th></tr>
+    <tr><td>Buscando a la directora… (más de 15 s)</td><td>Revisa que estén en el mismo Wi-Fi y que Dawn Directora esté abierta. Si sigue igual, aprieta «Buscando a la directora…», arriba, y escribe la dirección que muestra la pantalla de la directora.</td></tr>
+    <tr><td>Falta permiso de red</td><td><span class="ruta">Ajustes del Sistema › Privacidad y seguridad › Red local</span>: activa Dawn Intérprete. Si sigue igual, ciérrala y vuelve a abrirla.</td></tr>
+    <tr><td>Veo a la directora… pero no me deja conectarme</td><td>En la laptop de la directora: <span class="ruta">Ajustes del Sistema › Red › Firewall › Opciones</span>, y deja Dawn Directora en «Permitir conexiones entrantes».</td></tr>
+    <tr><td>Sin Wi-Fi</td><td>Conecta la laptop al Wi-Fi de la orquesta.</td></tr>
+    <tr><td>Nada funciona</td><td>La red no deja que los equipos se hablen entre sí (pasa en el Wi-Fi de la universidad y en las redes de invitados). Lo más seguro es un <b>router propio de la orquesta</b>: no necesita internet. Mientras, esa laptop aprieta <b>No logré conectarme · tocar sin red</b> y sigue los gestos de la directora.</td></tr>
+  </table>
+
+  <h2>Para ensayar en casa</h2>
+  <p>Abre Dawn Intérprete aunque no esté la directora: elige tu número y aprieta <b>Listo</b>. <kbd>Enter</kbd> parte o pausa tu timer y <kbd>Ctrl</kbd> cambia de movimiento. El botón <b>Tutorial rápido</b>, en la ventana del inicio, muestra qué es cada cosa.</p>
+
+  <h2>Detalles</h2>
+  <ul>
+    <li>Funciona en MacBook Neo y en cualquier Mac con macOS 11 o más nuevo (Apple Silicon e Intel). No necesita internet.</li>
+    <li>Usa el puerto 48080 (la directora) y el 48081 (los avisos «aquí está la directora»).</li>
+    <li>Para cambiar la página sin cambiar las apps: deja un <code>docm.html</code> nuevo en la misma carpeta que Dawn Directora. Las laptops de los intérpretes lo reciben solas al conectarse.</li>
+    <li>Si algo falla en un ensayo, cada app anota lo que pasó en <code>~/Library/Application Support/Dawn/</code> (carpeta <code>directora</code> o <code>interprete</code>, archivo <code>registro.txt</code>).</li>
+  </ul>
+</main>
+</body>
+</html>
