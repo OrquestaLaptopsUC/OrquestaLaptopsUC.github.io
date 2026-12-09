@@ -1,6 +1,12 @@
 @echo off
-REM Orquesta de Laptops: doble clic para abrir la app.
-cd /d "%~dp0"
+REM Orquesta de Laptops: doble clic para abrir la app en Windows.
+REM La obra (app.ck, lib, partituras, muestras) va dentro de "Orquesta TWLR.app": en Mac es la app de doble clic,
+REM en Windows es una carpeta normal. Este archivo tiene que quedar al lado de "Orquesta TWLR.app".
+cd /d "%~dp0Orquesta TWLR.app\Contents\Resources\obra" || (
+  echo No encuentro "Orquesta TWLR.app" al lado de este archivo.
+  pause
+  exit /b 1
+)
 
 set CHUCK=chuck
 where chuck >nul 2>nul || set CHUCK="C:\Program Files\ChucK\bin\chuck.exe"

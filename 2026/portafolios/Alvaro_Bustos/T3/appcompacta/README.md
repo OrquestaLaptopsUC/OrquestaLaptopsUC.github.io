@@ -2,6 +2,9 @@
 
 Álvaro Bustos · Orquesta de Laptops UC 2026 · T3 (`appcompacta`: la app completa, aislada en esta carpeta)
 
+La obra (código, partituras y sonidos) está dentro de `Orquesta TWLR.app/Contents/Resources/obra/`
+(en Mac: clic derecho en la app → *Mostrar contenido del paquete*).
+
 App para tocar en vivo *The World Looks White* y *The World Looks Red* (Heaven Pierce Her, soundtrack de ULTRAKILL)
 en una orquesta de laptops (ramo Orquesta de Laptops UC).
 Cada persona elige un instrumento y lo toca con el teclado del computador, el mouse/trackpad o un teclado MIDI.
@@ -9,28 +12,24 @@ Todos en la misma Wi-Fi pueden entrar a una sala y partir juntos.
 
 ## Instalar
 
-### Mac (lo más fácil)
+### Mac
 
-1. Ten esta carpeta `appcompacta` completa en el Mac (clonada, copiada o bajada como ZIP).
-2. Doble clic en **`Orquesta TWLR.app`**. No hace falta instalar ChucK: la app lo trae adentro.
-   - Si bajaste el ZIP, la primera vez macOS avisa que es de un desarrollador no identificado:
-     clic derecho en la app → *Abrir* → *Abrir* (o *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*).
-     Con `git clone` no pregunta.
-   - Si macOS pregunta si puede buscar dispositivos en la red local o aceptar conexiones: *Permitir* (es para la sala).
-3. **No saques la app de su carpeta** (necesita `app.ck`, `lib`, `muestras` y `partituras` al lado).
-   La carpeta completa sí se puede mover o renombrar (por ejemplo `Obras/The World Looks Red/`).
-   Para abrirla desde otro lugar (Dock, Escritorio, otra carpeta): clic derecho → *Crear alias* y mueve el alias.
+Doble clic en **`Orquesta TWLR.app`**. Es **un solo archivo** con todo adentro (la obra, los sonidos y ChucK):
+no hay que instalar nada.
 
-Si algo falla, el registro queda en `~/Library/Logs/Orquesta TWLR.log`.
+- Se puede copiar o mover a donde quieras: Aplicaciones, Escritorio, una carpeta `Obras/`, el Dock.
+- La primera vez, si macOS avisa que es de un desarrollador no identificado: clic derecho en la app → *Abrir* →
+  *Abrir* (o *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*). Después abre con doble clic.
+- Si pregunta si puede buscar dispositivos en la red local o aceptar conexiones: *Permitir* (es para la sala).
+- Si dice que "no tiene los privilegios" (la copia perdió el permiso), una vez en Terminal: escribe `chmod +x `,
+  arrastra la app a la ventana, agrega `/Contents/MacOS/Orquesta` y Enter.
+- Si algo falla, el registro queda en `~/Library/Logs/Orquesta TWLR.log`.
 
-### Windows (y Mac sin la .app)
+### Windows
 
-1. Instala **ChucK 1.5.5 o más nuevo** (trae ChuGL, la parte gráfica): <https://chuck.stanford.edu/release/>
-2. Ten esta carpeta `appcompacta` completa (o el repositorio <https://github.com/Ikilly0/The-World-Looks-White-The-World-Looks-Red>).
-3. Abrir:
-   - **Windows:** doble clic en **`tocar.bat`**.
-   - **Mac:** doble clic en **`tocar.command`**. La primera vez, si macOS no lo deja: clic derecho → *Abrir* → *Abrir*.
-     Si dice que no tiene permiso, en Terminal dentro de la carpeta: `chmod +x tocar.command`.
+1. Instala **ChucK 1.5.5 o más nuevo** (trae ChuGL): <https://chuck.stanford.edu/release/>
+2. Doble clic en **`tocar.bat`** (tiene que quedar al lado de `Orquesta TWLR.app`, que en Windows se ve como una
+   carpeta: ahí adentro está la obra).
 
 ## Usar
 
