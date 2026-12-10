@@ -1,6 +1,9 @@
-# T3 - The World Looks White / The World Looks Red (ChucK)
+# The World Looks White / The World Looks Red (ChucK)
 
-Álvaro Bustos · Orquesta de Laptops UC 2026
+Álvaro Bustos · Orquesta de Laptops UC 2026 · T3 (`appcompacta`: la app completa, aislada en esta carpeta)
+
+La obra (código, partituras y sonidos) está dentro de `Orquesta TWLR.app/Contents/Resources/obra/`
+(en Mac: clic derecho en la app → *Mostrar contenido del paquete*).
 
 App para tocar en vivo *The World Looks White* y *The World Looks Red* (Heaven Pierce Her, soundtrack de ULTRAKILL)
 en una orquesta de laptops (ramo Orquesta de Laptops UC).
@@ -9,20 +12,32 @@ Todos en la misma Wi-Fi pueden entrar a una sala y partir juntos.
 
 ## Instalar
 
-1. Instala **ChucK 1.5.5 o más nuevo** (trae ChuGL, la parte gráfica): <https://chuck.stanford.edu/release/>
-2. Descarga la app: en <https://github.com/Ikilly0/The-World-Looks-White-The-World-Looks-Red>, botón verde
-   **Code → Download ZIP** (y descomprímelo), o `git clone`. (Esta carpeta `T3` del portafolio tiene lo mismo.)
-3. Abrir:
-   - **Windows:** doble clic en **`tocar.bat`**.
-   - **Mac:** doble clic en **`tocar.command`**. La primera vez, si macOS no lo deja: clic derecho → *Abrir* → *Abrir*.
-     Si dice que no tiene permiso, en Terminal dentro de la carpeta: `chmod +x tocar.command`.
+### Mac
+
+Doble clic en **`Orquesta TWLR.app`**. Es **un solo archivo** con todo adentro (la obra, los sonidos y ChucK):
+no hay que instalar nada.
+
+- Se puede copiar o mover a donde quieras: Aplicaciones, Escritorio, una carpeta `Obras/`, el Dock.
+- La primera vez, si macOS avisa que es de un desarrollador no identificado: clic derecho en la app → *Abrir* →
+  *Abrir* (o *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*). Después abre con doble clic.
+- Si pregunta si puede buscar dispositivos en la red local o aceptar conexiones: *Permitir* (es para la sala).
+- Si dice que "no tiene los privilegios" (la copia perdió el permiso), una vez en Terminal: escribe `chmod +x `,
+  arrastra la app a la ventana, agrega `/Contents/MacOS/Orquesta` y Enter.
+- Si algo falla, el registro queda en `~/Library/Logs/Orquesta TWLR.log`.
+
+### Windows
+
+1. Instala **ChucK 1.5.5 o más nuevo** (trae ChuGL): <https://chuck.stanford.edu/release/>
+2. Doble clic en **`tocar.bat`** (tiene que quedar al lado de `Orquesta TWLR.app`, que en Windows se ve como una
+   carpeta: ahí adentro está la obra).
 
 ## Usar
 
 1. **Inicio:**
    - *Practicar:* **Tocar solo**, o **Ejemplo de obra** (la obra completa, 9 minutos, tocada sola y perfecta con todos los instrumentos).
    - *Tocar en red* (todos en la misma Wi-Fi): **Crear sala**, si eres quien dirige (tu IP aparece en tu pantalla),
-     o **Unirse a sala**, escribiendo la IP del anfitrión.
+     o **Unirse a sala**: la app encuentra sola la sala en la red y entra (si hay más de una, eliges cuál).
+     Si no la encuentra, puedes escribir la IP del anfitrión a mano.
 2. **Elige tu instrumento** para cada sección y aprieta **Tocar**. La obra se toca de corrido: al terminar White
    la app pasa sola a Red (en una sala, todos en el mismo segundo). Junto a cada instrumento, un ícono dice cómo se toca:
    **teclado** (bloques que caen) o **plano** (mouse/trackpad).
@@ -31,6 +46,7 @@ Todos en la misma Wi-Fi pueden entrar a una sala y partir juntos.
      - **Violín (trémolo)** y **Synth 1** (plano): tecla `1` / `2` para la nota; con el mouse o trackpad en la zona
        izquierda (sin hacer clic), de izquierda a derecha sube la intensidad y de arriba hacia abajo baja el pitch.
      - **Zumbido** (plano): arrastra el mouse o el trackpad hacia arriba para que crezca y hacia abajo para apagarlo.
+   - **Ninguno** (en White o en Red): esa sección no la tocas; ves el reloj y la app te pasa sola a la otra.
    - **Sección 2 (Red):** Órgano, Violín, Piano, Cello, Guitarra, Batería, Synth (vibrato) y Bajo, en modo juego:
      suena la parte completa, pero tú tocas una versión simplificada (un acorde o una frase es una sola tecla; los
      pasajes largos, dos teclas juntas). La **batería** es la original de la canción, de a 2 compases por bloque
@@ -40,6 +56,9 @@ Todos en la misma Wi-Fi pueden entrar a una sala y partir juntos.
    - **No hace falta ser exacto:** cada bloque suena en su segundo justo de la canción aunque lo aprietes un poco
      antes o después. Si lo aprietas tarde, lo que todavía debía sonar entra a tiempo.
 3. **Empezar:** en una sala, solo el anfitrión da *Empezar* y todos parten a la vez, con cuenta regresiva.
+   El anfitrión tiene además un **volumen para cada laptop** (en el panel de la sala): le llega a cada una al tiro.
+   Si alguien sale de la sala (*Volver al inicio*) o se le cierra la app, aprieta *Unirse a sala* y vuelve solo,
+   aunque la canción ya vaya andando: entra donde va el anfitrión.
    Tocando solo puedes usar *Empezar directo en Red* o *Saltar a Red*.
 
 Para cerrar la app: botón **Salir**, arriba a la derecha.

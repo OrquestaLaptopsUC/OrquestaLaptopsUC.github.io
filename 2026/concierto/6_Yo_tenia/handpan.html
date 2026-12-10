@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handpan — panel de tiempo · Yo tenía 10 corcheas</title>
+<style>
+  :root{--bg:#141414;--panel:#1f1f1f;--line:#333;--tx:#eee;--dim:#9a9a9a;--acc:#f0b429;--acc2:#3b6ea5}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--tx);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 40px}
+  header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-bottom:16px;width:100%;max-width:640px}
+  button{padding:10px 18px;font-size:15px;border:0;border-radius:6px;background:var(--acc2);color:#fff;cursor:pointer}
+  button.alt{background:#4a4a4a}
+  main{width:100%;max-width:640px;display:flex;flex-direction:column;gap:16px;align-items:center}
+  .pulse{width:16px;height:16px;border-radius:50%;background:#2a2a2a;border:1px solid #555;margin:0 auto 4px;transition:background .04s,transform .04s}
+  .pulse.hit{background:var(--acc);transform:scale(1.35)}
+  .fase{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center}
+  .faseGrande{font-size:34px;font-weight:800;text-align:center;line-height:1.15}
+  .faseSub{font-size:16px;color:var(--acc);text-align:center;min-height:22px}
+  .countdown{font-size:72px;font-weight:800;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    text-align:center;line-height:1;margin:4px 0}
+  .countdown.chica{font-size:46px}
+  .totales{display:flex;justify-content:space-between;width:100%;font-size:13px;color:var(--dim);
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .barraWrap{width:100%;height:10px;background:#2a2a2a;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+  .barra{height:100%;background:var(--acc2);width:0%;transition:width .15s linear}
+  .timeline{display:flex;gap:4px;width:100%;margin-top:4px}
+  .seg{flex:1;height:34px;border-radius:5px;background:var(--panel);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim);
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;transition:background .2s,color .2s,border-color .2s}
+  .seg.hecha{color:#5a5a5a}
+  .seg.actual{background:var(--acc);color:#1a1204;border-color:var(--acc);font-weight:800}
+  .nota{font-size:13px;color:var(--dim);text-align:center;max-width:520px;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <button id="start">Empezar</button>
+  <button id="stop" class="alt">Detener</button>
+  <span id="redBadge" style="display:none;font-size:12px;color:#9a9a9a"></span>
+</header>
+<main>
+  <div class="pulse" id="pulseDot"></div>
+  <div class="fase" id="faseChica">Esperando</div>
+  <div class="faseGrande" id="faseGrande">ESPERANDO</div>
+  <div class="faseSub" id="faseSub"></div>
+  <div class="countdown" id="countdown">—</div>
+  <div class="totales">
+    <span id="elapsed">0:00</span>
+    <span id="totalTxt">de 0:00</span>
+  </div>
+  <div class="barraWrap"><div class="barra" id="barra"></div></div>
+  <div class="timeline" id="timeline"></div>
+  <p class="nota">Panel de solo lectura, sin audio: la obra no incluye handpan, así que el software no toca
+  ni simula su parte. Sirve para ubicarte en el tiempo. Presioná «Empezar» en el mismo instante en que
+  arranca la sección 1 (las 10 laptops entran juntas, sin cuenta previa) para quedar sincronizado de oído
+  con el resto.</p>
+</main>
+
+<script>
+// ---------- Parámetros (idénticos a las 10 laptops, sin audio) ----------
+const T = 60 / 40 / 2;          // una corchea a 40 BPM (negra = pulso) = 0,75 s; obra completa ≈ 6:08
+const SILENCE = 15;             // silencio entre secciones (s)
+
+function secLen(s){ return (10-s)*(10-s); } // corcheas: largo × repeticiones, sin multiplicar por 4
+
+// ---------- Plan de la obra (en segundos desde el instante 0 = partida) ----------
+// Sin partida ni entradas: las 10 laptops tocan las 7 secciones completas
+// desde el principio, nadie entra ni sale.
+let plan=[], secStart=[], secEnd=[], endAll=0;
+function buildPlan(){
+  plan=[]; secStart=[]; secEnd=[];
+  let now=0;
+  for(let s=0;s<7;s++){
+    if(s>0){
+      plan.push({type:'silencio', s, start:now, end:now+SILENCE});
+      now+=SILENCE;
+    }
+    const L=secLen(s);
+    secStart[s]=now;
+    plan.push({type:'seccion', s, start:now, end:now+L*T});
+    secEnd[s]=now+L*T;
+    now+=L*T;
+  }
+  endAll=now;
+}
+buildPlan();
+
+// ---------- Reloj (sin Web Audio: el handpan no suena desde el software) ----------
+let running=false, startPerf=0;
+// Pulso de red continuo (ver más abajo): si hay servidor, el tiempo de la obra
+// se calcula en todo momento a partir del desfase estimado con su reloj, no
+// solo al detectar que pasó a "corriendo".
+let offsetMs=0, primeraMuestra=true, inicioServidorMs=null;
+function elapsedSec(){
+  if(conRed && running && inicioServidorMs!=null) return (Date.now()+offsetMs-inicioServidorMs)/1000;
+  return running ? (performance.now()-startPerf)/1000 : -1;
+}
+
+function fmt(sec){
+  sec=Math.max(0,Math.round(sec));
+  const m=Math.floor(sec/60), s=sec%60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+// ---------- Línea de tiempo (7 secciones) ----------
+const tlEl=document.getElementById('timeline');
+for(let s=0;s<7;s++){
+  const d=document.createElement('div');
+  d.className='seg'; d.id='seg'+s; d.textContent=(s+1);
+  tlEl.appendChild(d);
+}
+
+function render(){
+  const now=elapsedSec();
+  document.getElementById('elapsed').textContent=fmt(Math.max(0,now));
+  document.getElementById('totalTxt').textContent='de '+fmt(endAll);
+  document.getElementById('barra').style.width=(running ? Math.min(100, now/endAll*100) : 0)+'%';
+
+  for(let s=0;s<7;s++){
+    const seg=document.getElementById('seg'+s);
+    seg.className='seg'+(running && now>=secEnd[s] ? ' hecha' : '')+
+                   (running && now>=secStart[s] && now<secEnd[s] ? ' actual' : '');
+  }
+
+  if(!running){
+    document.getElementById('faseChica').textContent='Esperando';
+    document.getElementById('faseGrande').textContent='ESPERANDO';
+    document.getElementById('faseSub').textContent='';
+    document.getElementById('countdown').textContent='—';
+    document.getElementById('countdown').className='countdown';
+    document.getElementById('pulseDot').classList.remove('hit');
+    return;
+  }
+  if(now>=endAll){
+    document.getElementById('faseChica').textContent='Obra terminada';
+    document.getElementById('faseGrande').textContent='FIN';
+    document.getElementById('faseSub').textContent='';
+    document.getElementById('countdown').textContent='0:00';
+    return;
+  }
+  const it=plan.find(p=>now>=p.start && now<p.end) || plan[0];
+  const rem=it.end-now;
+  const cdEl=document.getElementById('countdown');
+  cdEl.textContent = rem<60 ? rem.toFixed(1) : fmt(rem);
+  cdEl.className='countdown'+(rem<60?' chica':'');
+
+  if(it.type==='silencio'){
+    document.getElementById('faseChica').textContent='Silencio entre secciones';
+    document.getElementById('faseGrande').textContent='SILENCIO';
+    document.getElementById('faseSub').textContent=`preparando la sección ${it.s+1} de 7`;
+    document.getElementById('pulseDot').classList.remove('hit');
+  } else {
+    document.getElementById('faseChica').textContent=`Sección ${it.s+1} de 7`;
+    document.getElementById('faseGrande').textContent=`SECCIÓN ${it.s+1} / 7`;
+    document.getElementById('faseSub').textContent='';
+    const beat=Math.floor((now-it.start)/T);
+    document.getElementById('pulseDot').classList.toggle('hit', (now-it.start - beat*T) < 0.08);
+  }
+}
+
+function start(){
+  if(running) return;
+  running=true;
+  startPerf=performance.now();
+}
+function stop(){
+  running=false;
+}
+
+// ---------- Reloj compartido por WiFi (servidor.py, pulso continuo) ----------
+// Abierto suelto con doble clic (file://): sigue igual, Empezar a mano junto
+// con la partida de la laptop 1. Servido por servidor.py (http://...): este
+// panel arranca y detiene solo, y además sigue en continuo la hora que
+// difunde el servidor (no solo el cambio espera/corriendo), para quedar
+// alineado con el resto de las laptops aunque los relojes internos difieran.
+const conRed = location.protocol!=='file:';
+let redEstadoPrevio='espera';
+async function sondearReloj(){
+  const badge=document.getElementById('redBadge');
+  const t0=Date.now();
+  try{
+    const r=await fetch(location.origin+'/reloj',{cache:'no-store'});
+    const d=await r.json();
+    const t1=Date.now();
+    const rtt=t1-t0;
+    const muestra=(d.t+rtt/2)-((t0+t1)/2);
+    offsetMs = primeraMuestra ? muestra : offsetMs*0.8+muestra*0.2;
+    primeraMuestra=false;
+    inicioServidorMs = d.estado==='corriendo' ? d.inicio_ms : null;
+    badge.style.display='';
+    badge.textContent = d.estado==='corriendo' ? 'Red: pulso compartido' : 'Red: en espera';
+    if(d.estado==='corriendo' && redEstadoPrevio!=='corriendo' && !running) start();
+    if(d.estado!=='corriendo' && redEstadoPrevio==='corriendo' && running) stop();
+    redEstadoPrevio=d.estado;
+  }catch(e){
+    badge.style.display='';
+    badge.textContent='Red: sin conexión';
+  }
+}
+async function avisarReloj(accion){
+  try{
+    await fetch(location.origin+'/reloj',{method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({accion})});
+  }catch(e){}
+}
+if(conRed) setInterval(sondearReloj,250);
+
+document.getElementById('start').addEventListener('click', ()=>{ if(conRed) avisarReloj('iniciar'); else start(); });
+document.getElementById('stop').addEventListener('click', ()=>{ if(conRed) avisarReloj('detener'); else stop(); });
+
+setInterval(render, 50);
+render();
+</script>
+</body>
+</html>

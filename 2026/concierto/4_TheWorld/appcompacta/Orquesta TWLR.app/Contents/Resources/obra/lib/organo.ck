@@ -50,11 +50,20 @@ class TuboOrgano
     0.6 => float CAPA2;
 
     0.058 => sumaIzq.gain => sumaDer.gain;
+    // 2026-12-09 (Álvaro: "el órgano se rompe, suena saturado"): no era volumen sino PROCESADOR (60 osciladores por nota;
+    // en Macs más lentos el audio no alcanzaba y sonaba a estática). Se quitan los tubos que casi no se oyen:
+    //  - los armónicos 13, 14, 20 y 40 (−35 a −46 dB bajo la nota);
+    //  - la segunda capa (la que "late") de los armónicos débiles: queda en 1 2 3 4 6 8 16, que son los que se oyen latir.
+    // A los que pierden la segunda capa se les sube la primera (×1,17 = la misma energía). 60 → 36 osciladores por nota.
+    [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0] @=> int usar[];
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0] @=> int usarCapa2[];
     for (0 => int i; i < izq.size(); i++)
     {
-        izq[i] => sumaIzq; izq2[i] => sumaIzq;
-        der[i] => sumaDer; der2[i] => sumaDer;
+        if (!usar[i]) continue;
+        izq[i] => sumaIzq; der[i] => sumaDer;
+        if (usarCapa2[i]) { izq2[i] => sumaIzq; der2[i] => sumaDer; }
     }
+    Math.sqrt(1.0 + CAPA2 * CAPA2) => float SIN_CAPA2;
     envIzq.set(20::ms, 80::ms, 0.85, 250::ms);
     envDer.set(20::ms, 80::ms, 0.85, 250::ms);
 
@@ -66,6 +75,7 @@ class TuboOrgano
         Std.mtof(nota) => float f;
         for (0 => int i; i < izq.size(); i++)
         {
+            if (!usar[i]) continue;
             f * armonicos[i] => float fa;
             azar(0.5, 1.5) => float c;
             desafinar(fa, -c) => izq[i].freq;
@@ -77,6 +87,7 @@ class TuboOrgano
             // sobre ~19 kHz no hay tubos (la referencia llega hasta ahí)
             0.0 => float g;
             if (fa < 19000) Math.dbtorms(100 + decibeles(nota, i)) => g;
+            if (!usarCapa2[i]) g * SIN_CAPA2 => g;
             g => izq[i].gain => der[i].gain;
             g * CAPA2 => izq2[i].gain => der2[i].gain;
         }
@@ -130,6 +141,7 @@ public class Organo extends Instrumento
     time finApagado[VOCES];        // cuándo termina de apagarse una voz soltada
     time inicio[VOCES];
     int vozDeNota[128];
+    int vecesNota[128];            // encendidas sin apagar de cada nota (ver notaOff)
     for (0 => int i; i < VOCES; i++) { -1 => notaDeVoz[i]; now => finApagado[i]; }
     for (0 => int n; n < 128; n++) -1 => vozDeNota[n];
     spork ~ limpiar();
@@ -160,7 +172,8 @@ public class Organo extends Instrumento
     fun void notaOn(int nota, float vel)
     {
         if (nota < 0 || nota > 127) return;
-        if (vozDeNota[nota] >= 0) notaOff(nota);
+        vecesNota[nota]++;
+        if (vozDeNota[nota] >= 0) soltarVoz(nota);      // la misma nota otra vez: la anterior se suelta
         buscarVoz() => int i;
         if (notaDeVoz[i] >= 0) -1 => vozDeNota[notaDeVoz[i]];
         if (!conectada[i]) { voz[i].outIzq => salidaIzq; voz[i].outDer => salidaDer; 1 => conectada[i]; }
@@ -170,7 +183,17 @@ public class Organo extends Instrumento
         now => inicio[i];
     }
 
+    // Se suelta solo cuando se apagaron todas las veces que se encendió (2026-12-10, Álvaro: "se rompía el sonido del
+    // órgano y del piano"). Cuando la misma nota termina en un bloque justo cuando empieza en el siguiente (arpegios), el
+    // apagado de la primera podía llegar después del encendido de la segunda y cortarla al nacer; con los ajustes de reloj
+    // de la sala (milisegundos) eso cambiaba de una vez a otra. Lo mismo que ya tenían el Muestreador y la guitarra.
     fun void notaOff(int nota)
+    {
+        if (nota < 0 || nota > 127 || vecesNota[nota] <= 0) return;
+        vecesNota[nota]--;
+        if (vecesNota[nota] == 0) soltarVoz(nota);
+    }
+    fun void soltarVoz(int nota)
     {
         if (nota < 0 || nota > 127 || vozDeNota[nota] < 0) return;
         vozDeNota[nota] => int i;
@@ -195,8 +218,5 @@ public class Organo extends Instrumento
         }
     }
 
-    fun void todoOff()
-    {
-        for (0 => int n; n < 128; n++) notaOff(n);
-    }
+    fun void todoOff() { for (0 => int n; n < 128; n++) { 0 => vecesNota[n]; soltarVoz(n); } }
 }

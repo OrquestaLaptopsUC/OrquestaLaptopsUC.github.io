@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3 — Informe · Lucas Nervi · Orquesta de Laptops UC</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#14181d; --line:#232a32; --tx:#dfe5ec; --dim:#8b97a6;
+    --acc:#8f9ef0; --acc2:#e8b25a; --ok:#7fc47f;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--serif)}
+  header{position:sticky;top:0;z-index:5;background:rgba(11,13,16,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  header .t{font:600 15px var(--mono);letter-spacing:.08em}
+  header .t small{color:var(--dim);font-weight:400;margin-left:8px}
+  nav{display:flex;gap:14px;flex-wrap:wrap;font:12px var(--mono)}
+  nav a{color:var(--dim);text-decoration:none;border-bottom:1px solid transparent}
+  nav a:hover{color:var(--acc);border-color:var(--acc)}
+  main{max-width:820px;margin:0 auto;padding:8px 24px 90px}
+  h1{font-family:var(--mono);font-size:22px;letter-spacing:.03em;margin:46px 0 4px}
+  h1 small{display:block;font-family:var(--serif);font-size:14px;color:var(--dim);margin-top:6px;font-weight:400}
+  h1.parteTitulo{margin-top:60px;padding-top:30px;border-top:2px solid var(--acc)}
+  h2{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);
+    margin:40px 0 4px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:20px 0 4px;color:var(--tx)}
+  p{margin:8px 0}
+  .dim{color:var(--dim);font-size:13px}
+  .pend{color:var(--acc2)}
+  code{font-family:var(--mono);font-size:12.5px;background:#171c22;padding:1px 5px;border-radius:3px}
+  ul,ol{padding-left:22px;margin:8px 0}
+  li{margin:6px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  td,th{border-bottom:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  th{color:var(--acc);font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  a{color:var(--acc)}
+  footer{max-width:820px;margin:50px auto 40px;padding:0 24px;color:var(--dim);font-size:12px;font-family:var(--mono)}
+  .toc{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0;font:12px var(--mono)}
+  .toc a{border:1px solid var(--line);padding:5px 10px;border-radius:6px;text-decoration:none;color:var(--dim)}
+  .toc a:hover{color:var(--acc);border-color:var(--acc)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="t">LUCAS NERVI <small>· OLUC · IEE2003</small></div>
+  <nav>
+    <a href="#p1">Parte 1</a>
+    <a href="#p2">Parte 2</a>
+    <a href="#p3">Parte 3</a>
+    <a href="#p4">Parte 4</a>
+    <a href="index.html">← T3</a>
+  </nav>
+</header>
+
+<main>
+
+<h1>T3 — Versión de concierto <small>Informe: partitura y partes, sistema técnico, registro de decisiones, nota de programa, ficha técnica y declaración de uso de IA</small></h1>
+<p class="dim">Lucas Nervi · IEE2003 Orquesta de Laptops UC · 18 de noviembre de 2026</p>
+<div class="toc">
+  <a href="#p1">1 · Partitura y partes</a>
+  <a href="#p2">2 · Sistema técnico</a>
+  <a href="#p3">3 · Registro de decisiones</a>
+  <a href="#p4">4 · Nota de programa, ficha técnica y declaración de IA</a>
+</div>
+
+<!-- ===================== PARTE 1 ===================== -->
+<h1 id="p1" class="parteTitulo">Parte 1 <small>Partitura y partes</small></h1>
+
+<h2>1. Forma cerrada</h2>
+<p>La obra tiene 10 laptops y 7 secciones, y las 10 laptops tocan las 7 secciones completas: nadie entra
+ni sale. Lo que se acorta, sección a sección, es la frase (de 10 a 4 corcheas) y sus repeticiones (de 10 a
+4, sin multiplicar por 4). Las secciones suman 371 corcheas, unos 4 min 38 s a 40 BPM, tomando la negra
+como pulso (una corchea dura 0,75 s). Con los 6 silencios de 15 s entre secciones, la obra dura unos
+6 min 8 s. <span class="pend">Antes los laptops se iban saliendo y el tempo llegó a subir hasta ~176,56
+BPM; se revirtió todo eso — ver Parte 3 §1.</span></p>
+<table>
+<tr><th>Sección</th><th>Laptops</th><th>Largo de frase</th><th>Repeticiones</th><th>Duración aprox.</th></tr>
+<tr><td>1</td><td>1 a 10 (todos)</td><td>10</td><td>10</td><td>75 s</td></tr>
+<tr><td>2</td><td>1 a 10 (todos)</td><td>9</td><td>9</td><td>61 s</td></tr>
+<tr><td>3</td><td>1 a 10 (todos)</td><td>8</td><td>8</td><td>48 s</td></tr>
+<tr><td>4</td><td>1 a 10 (todos)</td><td>7</td><td>7</td><td>37 s</td></tr>
+<tr><td>5</td><td>1 a 10 (todos)</td><td>6</td><td>6</td><td>27 s</td></tr>
+<tr><td>6</td><td>1 a 10 (todos)</td><td>5</td><td>5</td><td>19 s</td></tr>
+<tr><td>7</td><td>1 a 10 (todos)</td><td>4</td><td>4</td><td>12 s</td></tr>
+</table>
+<p>Cada frase de una sección tiene el mismo largo y las mismas repeticiones para los 10 laptops. La
+sección 7 ya no agrupa bloques escalonados de salida — eso existía solo para despedir a los últimos
+laptops — sino que sigue exactamente la misma fórmula que las demás.</p>
+
+<h2>2. Comienzo, transiciones y final</h2>
+<ul>
+<li><b>Comienzo:</b> las 10 laptops entran juntas al arrancar la sección 1, sin cuenta previa.</li>
+<li><b>Cambios de sección:</b> cada cambio se marca con un golpe del handpan. Entre secciones hay un
+silencio de 15 s y, apenas termina, arranca directo la frase de la siguiente sección — ya no hay corcheas
+de aviso, porque ninguna voz nueva se está sumando.</li>
+<li><b>Final:</b> la obra termina al completarse la sección 7, con los 10 laptops tocando hasta el final.
+No hay señal adicional.</li>
+</ul>
+
+<h2>3. Decisiones del intérprete</h2>
+<p>Cada laptop tiene dos dimensiones de decisión libre sobre su propio sonido, además del handpan.</p>
+<ul>
+<li><b>Notas:</b> solo usa las notas del conjunto, D3, E3, F3, A3, B3, D4, E4, F4, A4 y B4, sumando D5 y
+F5.</li>
+<li><b>Forma de tocar:</b> frases repetitivas tipo mantra.</li>
+<li><b>Tiempo:</b> improvisa libremente desde el inicio hasta el golpe de la sección 7.</li>
+<li><b>Desde la sección 7:</b> se suma a la frase rítmica del conjunto (4 corcheas, repetida 4 veces,
+igual que las laptops). <span class="pend">Nota por definir.</span></li>
+</ul>
+<h3>Decisiones de los laptops</h3>
+<p>La frase de cada sección (sección 4) dejó de ser una sugerencia editable: es la partitura fija de esa
+voz. Lo que decide el intérprete ya no es qué pulsos suenan, sino <b>ejecutarlos en el momento exacto</b>:
+cada laptop muestra su frase como una serie de golpes que bajan por un carril, al estilo de un videojuego
+de ritmo (Guitar Hero), y hay que presionar justo cuando cada uno llega a la línea de golpe. Si no se
+presiona a tiempo, ese pulso queda en silencio. Esto reemplaza al editor de casillas ("bits") y al swing de
+la versión anterior — el swing ya no tiene sentido como control aparte porque el timing pasa a ser el
+propio gesto del intérprete, con su variación humana. <span class="pend">Inspirado en la tocabilidad de
+"Genesis OLUC" (Felipe Osorio, mismo curso): ver registro de decisiones, Parte 3.</span></p>
+<table>
+<tr><th>Dimensión</th><th>Rango</th><th>Actúa sobre</th><th>Criterio</th></tr>
+<tr><td>Decay</td><td>De 0,1 a 3 corcheas</td><td>El propio laptop</td><td>Libre, en cualquier momento.</td></tr>
+</table>
+
+<h2>4. Partitura de las 10 laptops</h2>
+<p>X es ataque y O es silencio. Cada celda muestra la frase de ese laptop en esa sección, seguida de sus
+repeticiones (igual al largo de la frase, sin multiplicar por 4). Los 10 laptops tocan las 7 secciones:
+ya no hay celdas vacías.</p>
+<table>
+<tr><th>Laptop</th><th>Nota</th><th>Sección 1</th><th>Sección 2</th><th>Sección 3</th><th>Sección 4</th><th>Sección 5</th><th>Sección 6</th><th>Sección 7</th></tr>
+<tr><td>1</td><td>B4</td><td>XOOXOOXOXO ×10</td><td>XOXOOXOXO ×9</td><td>XOXOOXOO ×8</td><td>XOOXOXO ×7</td><td>XOXOOX ×6</td><td>XOXOO ×5</td><td>XOXO ×4</td></tr>
+<tr><td>2</td><td>A4</td><td>XXXOOOOOOO ×10</td><td>XOOOXOOOO ×9</td><td>OOXOXOXO ×8</td><td>OXOXOXO ×7</td><td>OXOXOX ×6</td><td>OXOXO ×5</td><td>XXOO ×4</td></tr>
+<tr><td>3</td><td>F4</td><td>OOOXXXOOOO ×10</td><td>XOXOXOOOO ×9</td><td>XOOOXOOO ×8</td><td>XOXOOXO ×7</td><td>XOOXXO ×6</td><td>XOOXX ×5</td><td>OXOX ×4</td></tr>
+<tr><td>4</td><td>E4</td><td>XOXOXOXOXO ×10</td><td>XOXXOOOOO ×9</td><td>XOOXOOXO ×8</td><td>XOOOXOO ×7</td><td>XXOOXO ×6</td><td>XXOXO ×5</td><td>XOOX ×4</td></tr>
+<tr><td>5</td><td>D4</td><td>XOOXOOXOXO ×10</td><td>OOOOXXXXX ×9</td><td>XOXOXOXO ×8</td><td>XOOXXOO ×7</td><td>XOOOXO ×6</td><td>OOXOX ×5</td><td>OXXO ×4</td></tr>
+<tr><td>6</td><td>B3</td><td>XOOXOOOOOO ×10</td><td>OOXXOOXXO ×9</td><td>XOXXXOXX ×8</td><td>XXXOOOO ×7</td><td>XOOXOO ×6</td><td>XOOOO ×5</td><td>XXXO ×4</td></tr>
+<tr><td>7</td><td>A3</td><td>OXOOXOXOXO ×10</td><td>XOOXXOOXO ×9</td><td>XOXXOXXO ×8</td><td>XOXOXOO ×7</td><td>XOXOXO ×6</td><td>XOOXO ×5</td><td>XOXX ×4</td></tr>
+<tr><td>8</td><td>F3</td><td>OOXOOXXOXO ×10</td><td>OOXOOXOOX ×9</td><td>OXOOXOOX ×8</td><td>XXOXXXO ×7</td><td>XXXXOO ×6</td><td>XOOOX ×5</td><td>XXOX ×4</td></tr>
+<tr><td>9</td><td>E3</td><td>XOOOOOXOXO ×10</td><td>XOOOXOOXO ×9</td><td>XOXXOXXX ×8</td><td>XXOXOXX ×7</td><td>XOXXOO ×6</td><td>XOXOX ×5</td><td>OXXX ×4</td></tr>
+<tr><td>10</td><td>D3</td><td>XOOOOXXOXO ×10</td><td>XOOOXOOOO ×9</td><td>XOXXXOXX ×8</td><td>XXXXXOO ×7</td><td>XOOOOO ×6</td><td>XXXOO ×5</td><td>XXXX ×4</td></tr>
+</table>
+<p class="pend">Las frases de las celdas que antes quedaban vacías (porque ese laptop ya había salido)
+son nuevas, compuestas para esta versión; las que ya existían no cambiaron.</p>
+
+<h2>5. Partes por rol</h2>
+<p>Cada intérprete lee su fila: qué toca (ver la sección 4). Los 10 laptops participan de principio a
+fin; la señal de cambio de sección es siempre el golpe del handpan.</p>
+<table>
+<tr><th>Estación</th><th>Nota</th><th>Participación</th><th>Señal de cambio de sección</th></tr>
+<tr><td>Laptop 1</td><td>B4</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 2</td><td>A4</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 3</td><td>F4</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 4</td><td>E4</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 5</td><td>D4</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 6</td><td>B3</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 7</td><td>A3</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 8</td><td>F3</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 9</td><td>E3</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Laptop 10</td><td>D3</td><td>Secciones 1 a 7 (todas)</td><td>Golpe del handpan</td></tr>
+<tr><td>Handpan</td><td>Libre, con las notas del conjunto más D5 y F5</td><td>Improvisa con frases tipo mantra hasta la sección 7; desde ahí se suma a la frase rítmica del conjunto</td><td>Marca cada cambio con un golpe propio</td></tr>
+</table>
+<p class="pend">Pendiente: redactar las hojas detalladas de cada rol, para que se lean con poca luz.</p>
+
+<!-- ===================== PARTE 2 ===================== -->
+<h1 id="p2" class="parteTitulo">Parte 2 <small>Sistema técnico</small></h1>
+
+<h2>1. Software y carpeta de la obra</h2>
+<p>La obra se ejecuta con un único archivo, <code>yo_tenia_10_laptops.html</code>, que funciona sin
+internet en Chrome o Safari. No usa librerías ni servidores: el sonido se genera en el navegador con la
+Web Audio API.</p>
+<ul>
+<li><b>Dependencias:</b> ninguna. Laptops: vibráfono sintetizado (fundamental + un parcial inarmónico
+≈3,93× la fundamental, que da el "metal" de la barra, + trémolo de ≈5 Hz, el motor rotativo del
+instrumento). Handpan (sonido de referencia): onda triangular. Sin samples.</li>
+<li><b>Contenido del archivo:</b> partitura completa de las 7 secciones, reloj de la obra (con pulso
+compartido por WiFi, ver sección 4), pantalla de entrada para elegir laptop, un carril de ejecución en
+vivo tipo Guitar Hero por voz y el control de decay.</li>
+<li><b>Selección de laptop:</b> al abrir <code>yo_tenia_10_laptops.html</code>, antes de mostrar
+cualquier control, la página pregunta "¿Qué laptop eres?" con un botón por laptop (1 a 10) y una opción
+"Todas" para ensayar la obra completa en un solo equipo. Al elegir, la interfaz se reduce a esa sola
+voz — sin parámetros de URL ni configuración previa. Un botón "Cambiar laptop" en la cabecera detiene la
+obra y vuelve a mostrar esa pantalla, por si alguien se equivocó de número o hay que reasignar un
+equipo.</li>
+<li><b>Ejecución en vivo:</b> cada golpe de la frase fija de la sección baja por un carril vertical hacia
+una línea de golpe; el intérprete presiona la barra espaciadora (o toca el botón "Golpear" en pantalla)
+justo cuando el golpe llega a la línea. Dentro de ±0,34 s suena (con matiz "perfecto", "bien" u "ok" según
+la precisión); fuera de esa ventana, ese pulso queda en silencio. El modo "Todas" no tiene esta mecánica:
+reproduce las 10 voces solas, de referencia, para ensayar la mezcla en un equipo.</li>
+<li><b>Panel del handpan:</b> <code>handpan.html</code> es un archivo aparte, sin audio, pensado para el
+handpanista: muestra en qué momento de la obra está (silencios y las 7 secciones, con cuenta regresiva y
+barra de progreso). No toca ni simula el instrumento, solo ubica en el tiempo; se inicia a mano junto con
+el arranque de la sección 1.</li>
+<li><b>Carpeta de la obra:</b> una copia de <code>yo_tenia_10_laptops.html</code> y <code>handpan.html</code>
+en cada equipo que corresponda, junto con esta documentación. La carpeta completa se entrega como zip.</li>
+<li><b>Handpan (instrumento):</b> es físico y no usa software para sonar; solo el panel de tiempo de
+arriba es digital.</li>
+<li><span class="pend"><b>Pendiente:</b></span> qué número OLUC corresponde a cada una de las laptops 1
+a 10.</li>
+</ul>
+
+<h2>2. Puesta en marcha y estado inicial</h2>
+<p>Cada estación se prepara en menos de 5 minutos, y todas parten del mismo estado: en silencio, con el
+reloj detenido y nada en el carril de golpe.</p>
+<ol>
+<li>Encender la laptop y abrir <code>yo_tenia_10_laptops.html</code> en Chrome o Safari.</li>
+<li>En la pantalla de entrada, elegir el número de la laptop (o "Todas" solo para ensayar en un
+equipo).</li>
+<li>Verificar que la pantalla muestra la nota correcta y que el carril está vacío.</li>
+<li>Ajustar el volumen del sistema al nivel de referencia de la sección 4 (pendiente de medir).</li>
+<li>Confirmar que no suena nada y que el reloj marca "Esperando".</li>
+<li>Esperar la señal de inicio. Solo entonces se activa el reloj con el botón Empezar.</li>
+</ol>
+<p class="pend">Pendiente: tiempo real de montaje, a medir en el ensayo. Pendiente: cómo se coordina el
+inicio entre laptops (ver sección 4).</p>
+
+<h2>3. Mapeo de control</h2>
+<p>Cada laptop tiene un control propio de sonido (decay) y un único gesto de ejecución (el golpe). El
+handpan no tiene controles de sonido en pantalla; su panel (<code>handpan.html</code>) solo tiene Empezar y
+Detener, igual que las laptops pero sin producir audio.</p>
+<table>
+<tr><th>Control</th><th>Afecta a</th><th>Rango</th><th>Reinicio</th><th>Efecto sonoro</th></tr>
+<tr><td>Decay</td><td>Cada laptop</td><td>0,1 a 3 corcheas</td><td>Valor inicial, sin cambio automático</td><td>Duración de cada golpe: corto y seco o largo y sostenido.</td></tr>
+<tr><td>Golpe (barra espaciadora o botón "Golpear")</td><td>Cada laptop</td><td>±0,34 s alrededor de cada pulso de la partitura</td><td>No aplica</td><td>Dispara el sonido del pulso si cae dentro de la ventana; fuera de ella, ese pulso no suena.</td></tr>
+<tr><td>Empezar / Detener</td><td>Obra completa (laptop) o reloj de tiempo (handpan)</td><td>Botón</td><td>No aplica</td><td>Inicia o detiene el reloj de la obra.</td></tr>
+<tr><td>Cambiar laptop</td><td>La propia laptop</td><td>Botón</td><td>No aplica</td><td>Detiene la obra en esa laptop y vuelve a la pantalla de selección.</td></tr>
+</table>
+<p>El decay se puede mover libremente en cualquier momento. La frase (qué pulsos van) ya no se edita: es
+fija por sección (ver Parte 1, sección 4); lo único variable en el tiempo es qué tan preciso cae cada
+golpe del intérprete.</p>
+
+<h2>4. Nivel, red y sincronía</h2>
+<p>La obra puede correr sin red (cada laptop con su propio reloj, abierta suelta con doble clic) o con un
+servidor opcional (<code>servidor.py</code>) corrido por la laptop 1 en la misma red WiFi del ensamble.
+Con servidor, las laptops no solo reciben el aviso de arranque: siguen en continuo un pulso de referencia
+compartido, para que el carril de ejecución de las 10 no se desalinee con el tiempo. Sin servidor, la obra
+suena exactamente igual, solo que sincronizada de oído.</p>
+<ul>
+<li><b>Nivel de referencia:</b> pendiente de medir con el ensamble, usando el mismo volumen del sistema
+en todas las laptops.</li>
+<li><b>Red:</b> las laptops se conectan a la red del ensamble. La obra funciona igual sin ella (modo
+local); con ella, gana sincronía fina.</li>
+<li><b>Sincronía:</b> cada laptop estima el desfase entre su reloj y el del servidor con cada sondeo HTTP
+(cada 300 ms), compensando la latencia de ida y vuelta, y promedia esa estimación en el tiempo para que no
+salte de golpe. Con esto, la hora de la obra que ve cada laptop es la misma hora de referencia, no un
+reloj local que arrancó por separado y puede irse corriendo.</li>
+</ul>
+<p><b>Decisión tomada:</b> opción (b) de la versión anterior — un pulso de referencia enviado por red, no
+solo arranque coordinado. No usa mensajes OSC: el transporte es HTTP simple (sondeo GET a
+<code>/reloj</code> cada 300 ms, con POST para iniciar o detener), consistente con que
+<code>servidor.py</code> ya servía los archivos por HTTP. Inspirado en la conectividad por WiFi de
+"Genesis OLUC" (Felipe Osorio, mismo curso): ver registro de decisiones, Parte 3.</p>
+
+<h2>5. Plan de contingencia</h2>
+<p>Propuesta, por validar en el ensayo. Las secciones terminan con 15 segundos de silencio, así que una
+estación que falle puede volver en el inicio de la siguiente sección.</p>
+<table>
+<tr><th>Falla</th><th>Efecto en la obra</th><th>Respuesta</th></tr>
+<tr><td>Una laptop se congela o se cierra</td><td>Su voz desaparece, el resto sigue</td><td>Silenciarla, reabrir la página y volver a entrar en la siguiente sección con su frase inicial</td></tr>
+<tr><td>Interfaz de audio falla</td><td>Sin sonido en la estación</td><td>Cambiar al cable y la salida de respaldo preparados; si no hay respaldo, la estación queda muda</td></tr>
+<tr><td>Red del ensamble cae</td><td>Ninguno: la obra no usa red</td><td>No se requiere acción</td></tr>
+<tr><td>Handpan sin sonido</td><td>Pierde la señal de cambio de sección</td><td>Continuar sin handpan; las 10 laptops siguen su propio reloj/carril y mantienen la forma</td></tr>
+</table>
+<p class="pend">Pendiente: definir la salida de respaldo de cada interfaz y medir cuánto tarda una laptop
+en volver a entrar.</p>
+
+<!-- ===================== PARTE 3 ===================== -->
+<h1 id="p3" class="parteTitulo">Parte 3 <small>Registro de decisiones</small></h1>
+
+<h2>1. Problemas conceptuales</h2>
+<p>Las decisiones de forma, voces y controles quedaron cerradas en una conversación de diseño. Cada
+entrada enuncia el problema, la decisión y la razón.</p>
+<table>
+<tr><th>Problema</th><th>Decisión</th><th>Razón</th></tr>
+<tr><td>Forma: cómo ordenar las salidas de las laptops <span class="pend">(revisado: ya no hay salidas, ver fila "Estructura final" más abajo)</span></td><td>Secciones de largo decreciente, de 10 a 5 corcheas. Cada laptop toca su frase 4 veces por número de laptops de la sección. La sección 7 agrupa el resto.</td><td>Las frases se achican hasta quedar en bloques pequeños; separarlos en secciones no aporta.</td></tr>
+<tr><td>Número de estaciones</td><td>10 laptops, más handpan.</td><td>La tarea pide 7 estaciones base, así que las 3 adicionales quedan por declarar.</td></tr>
+<tr><td>Ritmos repetidos en las secciones 1 a 3</td><td>No cambiarlos.</td><td>No es obligatorio que todos los ritmos sean distintos.</td></tr>
+<tr><td>Voz de cada laptop</td><td>Una nota fija por laptop, de B4 (laptop 1) a D3 (laptop 10).</td><td>Las voces se distinguen al oído.</td></tr>
+<tr><td>Partida <span class="pend">(revisado: eliminada, ver fila "Entradas y partida" más abajo)</span></td><td>El laptop 1 da 10 corcheas.</td><td>Da una cuenta clara para empezar.</td></tr>
+<tr><td>Cambio de sección <span class="pend">(revisado, ver fila "Entradas y partida" más abajo)</span></td><td>15 s de silencio y luego la entrada del laptop 1 con k corcheas (10 a 4).</td><td>Los intérpretes tienen tiempo para prepararse antes de que empiece a bajar la frase de la siguiente sección.</td></tr>
+<tr><td>Final <span class="pend">(revisado: ya nadie sale, ver fila "Estructura final" más abajo)</span></td><td>La obra termina cuando sale el laptop 10.</td><td>Su salida ya marca el final, sin señal adicional.</td></tr>
+<tr><td>Handpan</td><td>Improvisa con frases tipo mantra, solo con las notas del conjunto más D5 y F5.</td><td>La tarea pide márgenes claros para la improvisación.</td></tr>
+<tr><td>Swing y decay <span class="pend">(revisado, ver fila "Swing" más abajo)</span></td><td>Swing de 50 % a 75 %, que vuelve a 50 % en cada sección. Decay de 0,2 a 1,5 corcheas.</td><td>Son dos dimensiones de decisión libre con rango definido.</td></tr>
+<tr><td>Frase de cada sección</td><td>Deja de ser una sugerencia editable: es la partitura fija de esa voz. El intérprete la ejecuta golpeando en el momento justo, no eligiendo qué pulsos suenan.</td><td>La tarea pedía revisar la tocabilidad de la obra; dejar el ritmo a elección libre de cada intérprete, sección a sección, se alejaba de una ejecución en conjunto. Inspirado en la interfaz de "Genesis OLUC" (Felipe Osorio, mismo curso), que también resuelve "qué toco" como algo que la pantalla le dice al intérprete, no algo que el intérprete decide de antemano.</td></tr>
+<tr><td>Swing</td><td>Se elimina como control aparte.</td><td>Al pasar el timing a ser un gesto en vivo (golpear en el momento justo), el swing ya estaba implícito en la precisión humana del intérprete; mantenerlo como control aparte era redundante.</td></tr>
+<tr><td>Sincronía entre laptops</td><td>El servidor difunde un pulso de referencia continuo (su hora y el instante exacto de partida), no solo el aviso de arranque/parada. Cada laptop estima su propio desfase y lo sigue en todo momento.</td><td>Con la ejecución en vivo, un desfase de reloj entre laptops se nota de inmediato (cada una golpearía su carril en un instante distinto). Inspirado en la conectividad por WiFi de "Genesis OLUC" (Felipe Osorio, mismo curso).</td></tr>
+<tr><td>Estructura final: ¿se van las laptops o no?</td><td>Ya nadie entra ni sale: los 10 laptops tocan las 7 secciones completas. Lo que se acorta por sección es la frase (10 a 4 corcheas) y sus repeticiones, no el número de voces.</td><td>Pedido explícito del compositor: "quiero que siempre estén tocando todos los laptops de la orquesta". Sin salidas, la sección 7 ya no necesita bloques especiales (ver fila siguiente).</td></tr>
+<tr><td>Sección 7, sin bloques de salida</td><td>Pasa a seguir la misma fórmula que las demás: 4 corcheas, repetida 4 veces.</td><td>Consecuencia directa de la fila anterior: esos bloques escalonados existían solo para despedir a los últimos laptops.</td></tr>
+<tr><td>Repeticiones de cada frase</td><td>Se repite tantas veces como corcheas tiene (10, 9, 8… 4), no 4 veces esa cantidad. La sección 1 se toca 10 veces, no 40.</td><td>Pedido explícito: "en vez de subir el tempo... vamos a hacerlo a 60 y tocando una única vez cada sección, sin multiplicarla por 4".</td></tr>
+<tr><td>Entradas y partida</td><td>Se eliminan. Cada sección arranca directo tras el silencio de 15 s (la primera, sin silencio previo, arranca de inmediato).</td><td>Esas corcheas de conteo anunciaban a la voz que se sumaba; si todos tocan siempre, no hay a quién anunciar.</td></tr>
+<tr><td>Frases nuevas para los huecos</td><td>Se compusieron 25 frases nuevas (las de los laptops 1 a 6 en secciones donde antes no tocaban, y las de la sección 7 para las 10 voces), con la misma lógica rítmica que las ya existentes.</td><td>Pedido explícito: "crea frases sugeridas para lo que falte". Ver Parte 1 §4.</td></tr>
+<tr><td>Tempo final</td><td>40 BPM (bajó de los ~176,56 BPM de la sesión anterior).</td><td>Al sacar el multiplicador ×4 de las repeticiones, la obra quedó mucho más corta; se afinó el tempo probando 60, 50 y 40 BPM hasta llegar a los ≈6 min buscados ("quiero hacerla un poco más larga").</td></tr>
+<tr><td>Timbre de las laptops</td><td>Vibráfono sintetizado (fundamental + parcial inarmónico ≈3,93× + trémolo ≈5 Hz), en vez de una onda sinusoidal simple.</td><td>Pedido explícito: "el tono está demasiado simple, quiero que uses un vibráfono para los laptops".</td></tr>
+<tr><td>Título de la obra</td><td>Pasa de "Yo tenía 10 laptops" a "Yo tenía 10 corcheas".</td><td>El título anterior aludía a que los laptops se iban yendo, como los 10 perritos. Con la nueva estructura nadie se va; lo que cuenta de 10 a 4 es la corchea (el largo de la frase), y el compositor eligió ese nombre directamente.</td></tr>
+</table>
+
+<h2>2. Problemas de interacción</h2>
+<p>Estas decisiones definen cómo se conectan los intérpretes, el software y la sala.</p>
+<table>
+<tr><th>Problema</th><th>Decisión</th><th>Razón</th></tr>
+<tr><td>Software: Strudel no reprodujo la obra (error de sintaxis y luego silencio)</td><td>Escribir la obra como página HTML con Web Audio, que corre en el navegador sin internet ni librerías externas.</td><td>Se puede copiar tal cual a las laptops y no depende de la red.</td></tr>
+<tr><td>Sonido del vibráfono (<code>gm_vibraphone</code>) no suena <span class="pend">(revisado: resuelto con síntesis propia, ver Parte 3 §1 "Timbre de las laptops")</span></td><td>Usar <code>sine</code> para las pruebas. El vibráfono queda pendiente de verificar.</td><td>Se separó la falla de carga del sonido de la falla de la obra.</td></tr>
+<tr><td>Ejecución inicial en un solo computador</td><td>Probar la obra en un computador antes de conectar las laptops.</td><td>Primero se verifica la obra; la red viene después.</td></tr>
+<tr><td>Conexión de las laptops</td><td>Usar la red que ya se usa en otras obras del curso.</td><td>Evita montar una red nueva para esta obra.</td></tr>
+<tr><td>Handpan</td><td>Es un instrumento físico, sin software ni canal propio en las laptops.</td><td>Simplifica el sistema técnico.</td></tr>
+<tr><td>Duración de la obra</td><td>Calcular con las entradas y los silencios: 10 min 20 s.</td><td>El cálculo inicial de 8 min 33 s no incluía los silencios ni las entradas.</td></tr>
+<tr><td>Duración final <span class="pend">(revisado: la estructura sí cambió después, ver Parte 3 §1 "Tempo final")</span></td><td>Subir el tempo de 90 a ~176,56 BPM, para que la obra dure 6 min en vez de 10 min 20 s. La estructura (secciones, repeticiones, frases) no cambia, solo la velocidad del pulso.</td><td>Pedido explícito de acortar la obra a 6 minutos. Como el golpe en vivo (ver fila "Frase de cada sección") ahora depende del pulso, la ventana de acierto se achicó a la mitad (de ±0,15 s a ±0,075 s) para seguir representando la misma fracción del tiempo entre corcheas, y el bloque del carril se hizo más angosto para que no se superpongan los golpes más seguidos (una corchea de distancia).</td></tr>
+<tr><td>Control de swing y decay <span class="pend">(swing revisado, ver Parte 3 §1)</span></td><td>Un control deslizante por laptop, en la misma pantalla que los bits.</td><td>El intérprete necesita verlos y ajustarlos sin cambiar de ventana.</td></tr>
+<tr><td>Tocabilidad: el intérprete elegía su ritmo editando casillas antes de que sonaran solas</td><td>Reemplazar el editor de casillas por un carril de ejecución en vivo: la frase fija baja por pantalla y hay que golpearla en el momento justo (sin sonar si no se golpea a tiempo).</td><td>Pedido explícito de revisar la tocabilidad de la obra, inspirado en la interfaz de "Genesis OLUC" (Felipe Osorio, mismo curso). Ver Parte 3 §1.</td></tr>
+</table>
+
+<h2>3. Cambios respecto de la Tarea 1</h2>
+<p class="pend">Pendiente: la propuesta de la Tarea 1 no está en esta conversación. Hay que compararla con
+la versión de concierto y registrar cada cambio con su justificación.</p>
+
+<h2>4. Problemas observados con el ensamble</h2>
+<p class="pend">Pendiente: todavía no hay ensayo con el ensamble. Esta sección se completa después del
+ensayo, con qué no se entendió, qué no funcionó, qué sonó distinto y qué se cambió en consecuencia.</p>
+
+<h2>5. Problemas sin resolver</h2>
+<ul>
+<li><b>Nota del handpan en la sección 7:</b> D4 es provisoria. No cambia la estructura.</li>
+<li><b>Hojas por rol:</b> las hojas detalladas aún no están escritas. No comprometen la ejecución porque
+la partitura ya define cada frase.</li>
+<li><b>Estaciones adicionales:</b> las 3 laptops que exceden las 7 base se deben declarar. Si el profesor
+no lo acepta, habría que reducir la obra.</li>
+</ul>
+
+<!-- ===================== PARTE 4 ===================== -->
+<h1 id="p4" class="parteTitulo">Parte 4 <small>Nota de programa, ficha técnica y declaración de IA</small></h1>
+
+<h2>1. Nota de programa</h2>
+<p><b>Yo tenía 10 corcheas (y un handpan)</b></p>
+<p class="dim">Lucas Nervi · 2026 · 6 min · 11 intérpretes (10 laptops y un handpan)</p>
+<p>La obra toma la canción infantil de los diez perritos, pero cambia qué es lo que se va achicando: ya
+no son los intérpretes los que salen uno a uno, sino la frase misma. Las 10 laptops tocan juntas de
+principio a fin; lo que se reduce, sección a sección, es el largo de su frase — de 10 corcheas a 4 — y el
+número de veces que la repiten.</p>
+<p>Cada laptop toca una nota fija, con el timbre de un vibráfono sintetizado, y una frase escrita: el
+intérprete no elige su ritmo, lo ejecuta, golpeando justo cuando cada pulso de su carril llega a destino
+— si llega tarde o no llega, ese pulso queda en silencio. El único control libre de cada laptop es el
+decay, que alarga o acorta cada sonido.</p>
+<p>El handpan improvisa con frases repetitivas tipo mantra hasta la última sección, donde se suma al
+ritmo del conjunto. Cada cambio de sección se marca con un golpe suyo, después de un silencio de 15
+segundos.</p>
+<p>Las orquestas de laptops y los ensambles de computadores en red reúnen intérpretes que tocan
+instrumentos digitales conectados entre sí. Esta obra propone que la estructura no depende de quién se
+queda tocando — todos se quedan siempre —, sino de cuánto dura lo que cada uno tiene para decir.</p>
+
+<h2>2. Ficha técnica</h2>
+<table>
+<tr><th>Campo</th><th>Detalle</th></tr>
+<tr><td>Obra</td><td>Yo tenía 10 corcheas (y un handpan), Lucas Nervi, 2026</td></tr>
+<tr><td>Duración</td><td>≈6 min 8 s (40 BPM)</td></tr>
+<tr><td>Intérpretes</td><td>11: 10 laptops y 1 handpan</td></tr>
+<tr><td>Estaciones</td><td>10 laptops (7 base y 3 adicionales, por declarar) y 1 handpan físico</td></tr>
+<tr><td>Software por estación</td><td>Página <code>yo_tenia_10_laptops.html</code> abierta en Chrome o Safari. No requiere internet.</td></tr>
+<tr><td>Canales de audio por estación</td><td>1 canal de salida por laptop. Handpan: micrófono a 1 canal, por confirmar.</td></tr>
+<tr><td>Interfaces</td><td>Salida de audio de cada laptop. Interfaz de audio del ensamble, por confirmar. Teclado (barra espaciadora) para golpear en el carril; mouse o trackpad como alternativa y para el control de decay.</td></tr>
+<tr><td>Red</td><td>Sí. Las laptops se conectan a la red del ensamble. La obra no depende de ella para tocar.</td></tr>
+<tr><td>Proyección visual</td><td>No</td></tr>
+<tr><td>Disposición en escena</td><td class="pend">Pendiente: plano de escena.</td></tr>
+<tr><td>Tiempo de montaje</td><td>Menos de 5 minutos por estación. Pendiente de medir en el ensamble.</td></tr>
+<tr><td>Comienzo de la obra</td><td>Las 10 laptops entran juntas en la sección 1, sin cuenta previa.</td></tr>
+</table>
+
+<h2>3. Declaración de uso de IA</h2>
+<p><b>Herramienta:</b> Claude (chat de Anthropic).</p>
+<ul>
+<li><b>Cálculos:</b> duración de la obra con corcheas, tempo y silencios.</li>
+<li><b>Redacción:</b> partitura, tablas de frases, hojas de rol, registro de decisiones, nota de
+programa, ficha técnica y esta declaración. El registro de decisiones debe ser reescrito por el
+estudiante, como exige la pauta.</li>
+<li><b>Código:</b> primera versión de la obra en Strudel, que no funcionó, luego la versión en HTML con
+Web Audio y, en sesiones posteriores: ejecución en vivo (carril tipo Guitar Hero), <code>servidor.py</code>
+con pulso de red continuo, y por último la reescritura de la estructura (las 10 voces tocan las 7
+secciones completas, sin entradas ni partida, repeticiones sin ×4, tempo a 40 BPM), el sintetizador de
+vibráfono y las 25 frases nuevas, aplicadas a <code>yo_tenia_10_laptops.html</code> y
+<code>handpan.html</code>.</li>
+<li><b>Revisión:</b> diagnóstico de errores de Strudel y de la falta de sonido.</li>
+</ul>
+<p><b>Herramienta:</b> Strudel (strudel.cc). Se usó para probar la obra; no reprodujo el resultado
+esperado y se descartó.</p>
+<p><b>Prompts relevantes:</b></p>
+<ol>
+<li>«Dime en simple que tengo que hacer» (con el PDF de la Tarea 3 adjunto).</li>
+<li>«Muy bien, avanzaremos con la partitura por mientras. Quiero que sea una obra conceptual que sea yo
+tenía 10 laptops, haciendo analogía a la canción Yo tenía 10 perritos. La idea es que será un tempo
+aproximadamente de 80 BPM. Partirán 10 laptops sonando por 10 repeticiones de 10 corcheas. Las frases de
+cada laptop serán de un solo sonido pulsado varias veces. Cada laptop tendrá una voz específica. No tiene
+por qué ser todos los laptops distintos, sino que puede alguna voz ser igual a otra. Y serán frases, como
+dije, de 10 corcheas. Cuando se acaben esas 10 corcheas, o sea, esas 10 frases, perdón, pasaremos a la
+sección donde hay 9 laptops, o sea, uno de los laptops sale de la obra. Y habrá 9 laptops que toquen 9
+frases de 9 corcheas cada uno. La frase siempre es la misma durante la sección. Terminan las 9 frases y
+avanzamos a la sección de 8 laptops. Entonces, 8 laptops sale de la obra y quedan 8. El resultado de esto
+es que en un principio van a haber 100 corcheas, después 81, 64, 49, 36 y va a ir bajando hasta que haya
+una. Entonces la duración de la obra será de la suma de los cuadrados del 1 al 10. Calcúlámeme eso en
+minutos.»</li>
+<li>«Muy bien, vamos a hacer un pequeño cambio entonces. La frase se repetirá 4 veces multiplicado por la
+sección. Por ejemplo, si es que es la sección de 10, se repetirán 40 frases. El tempo subirá a 90 BPM y
+la obra en total durará cerca de 8 minutos.»</li>
+<li>«AVANCEMOS CON LA PARTITURA. QUIERO QUE LOS RITMOS SIGAN ESTOS RITMOS. DIME SI LO ENTIENDES BIEN.
+DESPUES DEFINIREMOS LAS NOTAS», seguido de las filas de ritmo de los laptops 1 a 10.</li>
+<li>«Parte 1: Cada laptop tendrá un display que muestre los bits inactivos al principio con la frase
+sugerida como texto al medio de la pantalla. cada interprete debe activar los bits en cada frase. la
+frase del handpan en la seccion 7 es XOOO x16, XOO x12, XO x8, X x4. La version de concierto es la que
+estamos haciendo actualmente. usemos ese calculo para la duración real.»</li>
+<li>«Parte 2: Crea la obra y probemosla con este unico computador. despues nos preocupamos de que esten
+todos conectados por wifi. Vamos a hacer un pequeño cambio. después de cada sección hay un silencio que
+dura 15 segundos. apenas termine, el laptop 1 da la entrada tocando k corcheas, con k = 10, 9, 8, 7, 6, 5
+y 4 respectivamente para cada sección. en esos 15 segundos se da tiempo para que los interpretes editen
+los bits para que queden como la frase sugerida. eso es otro cambio: las frases que defini son
+sugerencias, pero pueden cambiarlas durante cada seccion.»</li>
+<li>«Voy a seguir con las indicaciones: Los laptops deben estar conectados, hay una red por la cual nos
+hemos conectado para otras obras, por lo que no sera un problema adaptarse. El handpan es un instrumento
+fisico.»</li>
+<li>«Parte 3: Escribe el registro de decisiones en base a esta conversacion. Crearemos un registro de
+audio del ensamble con las frases sugeridas.»</li>
+<li>«Parte 4: Crea la nota del programa. completa lo siguiente: Titulo: 'Yo tenia 10 Laptops (y un
+handpan)', Lucas Nervi, 2026, 10 minutos y 20 segundos, 11 interpretes. Crea una ficha tecnica. Crea una
+declaración de IA segun lo que se indique en la pauta de la T3. La carpeta completa de la obra la
+agregaremos como archivo zip una vez que este terminada.»</li>
+<li>Sesión posterior, revisando el portafolio de un compañero (Felipe Osorio, "Genesis OLUC",
+orquestalaptopsuc.github.io/2026/portafolios/Felipe_Osorio): «quiero que me ayudes a pulir unos detalles
+de mi T3 [...] quiero que te inspires en dos cosas para llevar a mi obra T3. primero, la conectividad via
+wifi y segundo la [imagen de un carril de notas estilo videojuego de ritmo] Tocabilidad o UX, quiero que
+sea como el guitar hero, no que cada uno elija su ritmo libremente.» A partir de esto se tomaron las dos
+decisiones de la fila "Frase de cada sección" y "Sincronía entre laptops" de esta Parte 3.</li>
+<li>Tras probar el carril en el navegador: «perfecto, ahora corre. un detalle, se toma como nota pulsada
+cuando pasa la ultima parte del rectangulo por la linea azul, necesito que sea apenas pase la primera
+parte.» y, en el mismo mensaje, «tambien quiero que cambies el tempo para que dure 6 minutos». De ahí
+salió la fila "Duración final" de esta Parte 3: el tempo subió a ~176,56 BPM y, como consecuencia directa,
+se ajustaron la ventana de acierto y el alto del bloque del carril.</li>
+<li>«el tono esta demasiado simple, quiero que uses un vibrafono para los laptops. Tambien quiero cambiar
+algo importante. quiero que siempre esten tocando todos los laptops de la orquesta, el laptop 1 no saldra
+cuando avancemos a las frases de 9 bits, sino que tocara con el resto. crea frases sugeridas para lo que
+falte. por ultimo, enves de subir el tempo de 90 a 175, vamos a hacerlo a 60 y tocando una unica vez cada
+seccion, sin multiplicarla por 4. la seccion 1 (10 bits) sera tocada 10 veces, no 40. Dime como quedaria
+el tiempo total de la obra. Hazme preguntas antes de empezar a trabajar si es que necesitas aclarar algo».
+De acá salieron las filas "Estructura final", "Sección 7, sin bloques de salida", "Repeticiones de cada
+frase", "Entradas y partida", "Frases nuevas para los huecos" y "Timbre de las laptops" de esta Parte 3.
+Antes de programar nada se preguntó qué hacer con la sección 7, con las entradas y con el título/nota de
+programa (ya no calzaban con la nueva estructura); el estudiante eligió, respectivamente, dejarla igual
+que las demás secciones, eliminar las entradas, y «ponle "Yo tenía 10 corcheas"».</li>
+<li>Afinando el tempo, para que la obra quedara "un poco más larga": «y a 50 bpm?», «y a 40bpm?», y
+finalmente «vamos con 40 bpm. empieza a implementar esto». De ahí la fila "Tempo final" de esta Parte 3.</li>
+</ol>
+
+</main>
+<footer>Orquesta de Laptops UC · IEE2003 · T3 — Lucas Nervi · <a href="index.html">← T3</a></footer>
+</body>
+</html>

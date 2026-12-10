@@ -1,0 +1,8 @@
+*.command text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+
+# lanzador de la app de Mac (sin extensión) y binarios de ChucK que trae adentro
+Orquesta?TWLR.app/Contents/MacOS/* text eol=lf
+Orquesta?TWLR.app/Contents/Resources/chuck/chuck binary
+*.chug binary
