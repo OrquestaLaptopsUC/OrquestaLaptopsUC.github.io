@@ -1,0 +1,22 @@
+GENESIS SALA · la sala de la obra en un programa chico (sin internet, sin instalar nada en las demás laptops)
+
+EN EL PC MAESTRO
+  1. Conéctalo al router/wifi de la obra.
+  2. Doble clic en «Genesis Sala.exe».
+     Se abre una ventana negra con la dirección de la sala y, solo, el navegador con la página del maestro.
+     No cierres la ventana negra: mientras esté abierta, la sala está abierta.
+  3. Elige tu rol en la página. Arriba tienes 👥 Sala, 🔊 Volúmenes y 🖥️ Luces (para el proyector).
+
+EN LAS LAPTOPS DE LOS INTÉRPRETES (mismo wifi/router)
+  · Abren Safari o Chrome en:   genesis.local
+    (si no abre, la IP que muestra la ventana negra del maestro, por ejemplo 192.168.1.20)
+  · Tocan su laptop en el esquema, escriben una vez el nombre de la laptop y activan el sonido (🔊).
+  · Consejo: guarden genesis.local como favorito; el día del concierto es un clic.
+  · Las laptops con la app Genesis también pueden unirse: «Unirme a una sala».
+
+LA PRIMERA VEZ
+  · Si aparece «Windows protegió su PC»: Más información → Ejecutar de todas formas.
+  · Cuando el firewall pregunte, permite el acceso en REDES PRIVADAS (si no, nadie se puede conectar).
+
+Si el puerto 80 está ocupado, la dirección pasa a ser genesis.local:47800 (la ventana negra muestra la correcta).
+Los presets de volumen quedan guardados en esta computadora.
