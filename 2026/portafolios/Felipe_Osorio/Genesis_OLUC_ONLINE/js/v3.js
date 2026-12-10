@@ -276,7 +276,7 @@
       <select data-r="ir" aria-label="Ir a sección"></select>
       <span class="red" data-r="red"></span>
       <button class="chip" data-r="sala" hidden title="Quiénes están conectados a tu sala">👥 Sala</button>
-      <button class="chip" data-r="volsala" hidden title="Pone el volumen de la app de toda la orquesta (esta laptop incluida) en el nivel de la sala y enciende el sonido de las que lo tenían apagado. Todas con el volumen del computador al 100 %. El nivel se cambia en 👥 Sala.">🔊 Igualar volumen</button>
+      <button class="chip" data-r="volsala" hidden title="Volumen de la app para cada instrumento y laptop de la orquesta (esta incluida), con presets para la presentación. Todas con el volumen del computador al 100 %.">🔊 Volúmenes</button>
       <button class="chip" data-r="lucesm" hidden title="Abre la ventana de luces para el proyector (L). La manda esta laptop con cualquier rol.">🖥️ Luces</button>
       <button class="chip" data-r="solo" hidden title="Deja de seguir al cronómetro en red y usa uno propio">Practicar solo</button>
     </div>`);
@@ -289,7 +289,7 @@
     sel.onchange = () => { if (sel.value !== "") R.ir(+sel.value); sel.value = ""; };
     r("solo").onclick = () => R.practicarSolo(!R.estado.practica);
     r("sala").onclick = () => ventanaSala();
-    r("volsala").onclick = () => igualarVolumen(r("volsala"));
+    r("volsala").onclick = () => ventanaVolumenes();
     r("lucesm").onclick = () => abrirLuces();
     const pintarSala = () => {
       const st = R.estado, n = st.sala.length;
@@ -1277,32 +1277,184 @@
   }
   function subDe(id) { return ROLES_LIMPIOS.has(id) ? SUB.limpio : SUB.obra; }
 
-  /* Volumen de la sala (app): el maestro, con un clic, deja el volumen de la app de toda la orquesta (él incluido) en el
-     mismo nivel y enciende el sonido de las que lo tenían apagado. Cuenta con que cada laptop tenga el volumen del computador al 100 %: así todas suenan parejo y, con el final
-     de la mezcla sin saturar, a ese volumen no se distorsiona. Cada músico puede moverlo después si hace falta. */
+  /* Volumen de la sala (app). El maestro abre 🔊 Volúmenes: un nivel general, uno por instrumento y, si hace falta, uno por
+     laptop (manda sobre el de su instrumento). 📢 Aplicar lo manda a toda la orquesta (el maestro incluido) y enciende el
+     sonido de las que lo tenían apagado. Cada configuración se puede guardar como preset (en la computadora del maestro y
+     en un archivo) para usarla tal cual en la presentación. Cuenta con que cada laptop tenga el volumen del computador al 100 %. */
   const VOL_SALA_DEF = P.volumenGeneral != null ? P.volumenGeneral : 0.8;
-  let volSala = (() => { const v = +leer("v3:volSala", VOL_SALA_DEF); return v >= 0 && v <= 1 ? v : VOL_SALA_DEF; })();
+  const v01 = x => { const v = +x; return x != null && x !== "" && v >= 0 && v <= 1 ? Math.round(v * 100) / 100 : null; };
+  function normConfVol(c, def = VOL_SALA_DEF) {
+    if (typeof c === "number") return { general: v01(c) ?? def, roles: {}, laptops: {} };
+    const limpio = m => { const o = {}; if (m && typeof m === "object") for (const k in m) { const v = v01(m[k]); if (v != null) o[k] = v; } return o; };
+    return { general: (c && v01(c.general)) ?? def, roles: limpio(c && c.roles), laptops: limpio(c && c.laptops) };
+  }
+  let confVol = (() => { const c = leer("v3:volConf", null); return c ? normConfVol(c) : normConfVol(+leer("v3:volSala", VOL_SALA_DEF)); })();
+  const guardarConfVol = () => guardar("v3:volConf", confVol);
+  // el volumen que le toca a una laptop: el suyo, si no el de su instrumento, si no el general
+  function volPara(c, nombre, rol) {
+    if (c == null) return null;
+    if (typeof c === "number") return c;
+    const L = c.laptops || {}, Ro = c.roles || {};
+    return nombre && L[nombre] != null ? L[nombre] : rol && Ro[rol] != null ? Ro[rol] : c.general;
+  }
   const avisoVol = el(`<div class="aviso-vol" hidden></div>`); document.body.appendChild(avisoVol);
   let avisoVolT = 0;
   function mostrarAvisoVol(txt) { avisoVol.textContent = txt; avisoVol.hidden = false; clearTimeout(avisoVolT); avisoVolT = setTimeout(() => { avisoVol.hidden = true; }, 3500); }
-  R.alVolumenSala(v => {
+  R.alVolumenSala(c => {
     // vale para TODA la orquesta, también la laptop maestro; y si el sonido estaba apagado, lo enciende
     // (la app permite sonar sin un toque: autoplay-policy en app/main.js)
+    const v = volPara(c, R.estado.nombre, rolId);
+    if (v == null) return;
     const estabaApagado = !sonidoOn;
     Motor.init(); limitador();
     volGeneral = v; sonidoOn = true; aplicarVolGeneral();
     $("#volGeneral").title = "Volumen general de esta laptop · lo fijó el maestro";
-    mostrarAvisoVol((R.estado.maestro ? `🔊 Volumen de toda la orquesta: ${Math.round(v * 100)} %.` : `🔊 El maestro fijó el volumen en ${Math.round(v * 100)} %.`)
+    const rol = ROLES.find(r => r.id === rolId);
+    mostrarAvisoVol((R.estado.maestro ? `🔊 Volúmenes aplicados a la orquesta (esta laptop: ${Math.round(v * 100)} %).` : `🔊 El maestro fijó tu volumen en ${Math.round(v * 100)} %${rol ? " (" + rol.titulo + ")" : ""}.`)
       + (estabaApagado ? " Se encendió el sonido." : "") + " Deja el volumen del computador al 100 %.");
   });
-  async function igualarVolumen(boton) {
-    const ok = await R.fijarVolumenSala(volSala);
-    const n = R.estado.sala.length;
-    if (boton) {
-      const txt = boton.textContent; boton.textContent = ok ? `✓ ${Math.round(volSala * 100)} % a ${n + 1} laptops (contigo)` : "⚠ No se pudo enviar";
-      setTimeout(() => { boton.textContent = txt; }, 2200);
+  // al cambiar de rol, la laptop toma el volumen que el maestro fijó para su nuevo instrumento
+  function volumenDelRol() {
+    const v = volPara(R.estado.volSala, R.estado.nombre, rolId);
+    if (v != null && typeof R.estado.volSala === "object" && Math.abs(v - volGeneral) > 0.001) { volGeneral = v; aplicarVolGeneral(); }
+  }
+  async function igualarVolumen() { return R.fijarVolumenSala(normConfVol(confVol)); }
+
+  // Presets: en la computadora del maestro (app) y, de respaldo, en este navegador
+  let presetsVol = leer("v3:presetsVol", {}) || {};
+  async function traerPresetsVol() {
+    const h = await R.presetsVolumen();
+    if (h) { presetsVol = Object.assign({}, presetsVol, h); guardar("v3:presetsVol", presetsVol); }
+    return !!h;
+  }
+  async function guardarPresetsVol() {
+    guardar("v3:presetsVol", presetsVol);
+    return !!(await R.presetsVolumen(presetsVol));
+  }
+
+  function ventanaVolumenes() {
+    const pct = v => Math.round(v * 100) + " %";
+    const nombreRol = id => { const r = ROLES.find(x => x.id === id); return r ? r.icono + " " + r.titulo : "sin rol"; };
+    const cuerpo = el(`<div class="volumenes">
+      <p class="muted small">Cada laptop con el volumen del <b>computador al 100 %</b>. Elige el volumen de la app de cada laptop. <b>📢 Aplicar</b> lo manda a toda la orquesta, esta laptop incluida, y enciende el sonido de las que lo tenían apagado.</p>
+      <div class="vol-fila vol-general"><span><b>General</b><small>Para las laptops sin volumen propio</small></span><input type="range" min="0" max="1" step="0.01" data-r="general" aria-label="Volumen general"><b class="vol-v" data-r="generalv"></b><span></span></div>
+      <h3>Laptops</h3><div class="vol-lista" data-r="laptops"></div>
+      <div class="vol-acciones"><button class="btn grande" data-r="aplicar">📢 Aplicar a la orquesta</button><small data-r="estado" class="muted"></small></div>
+      <section class="vol-presets"><h3>Presets</h3>
+        <div class="fila"><select data-r="lista" aria-label="Presets guardados"></select><button class="btn" data-r="cargar" title="Lo carga y lo aplica a toda la orquesta">📂 Cargar y aplicar</button><button class="btn" data-r="borrar" title="Borrar el preset elegido">🗑 Borrar</button></div>
+        <div class="fila"><input data-r="nombre" maxlength="60" placeholder="Nombre del preset (ej. Presentación oficial)" aria-label="Nombre del preset"><button class="btn" data-r="guardar">💾 Guardar</button></div>
+        <div class="fila"><button class="btn" data-r="exportar">⬇ Exportar archivo</button><label class="btn">⬆ Importar archivo<input type="file" accept=".json,application/json" hidden data-r="importar"></label></div>
+        <p class="muted small" data-r="donde"></p></section>
+    </div>`);
+    const r = k => $(`[data-r=${k}]`, cuerpo);
+    const estado = txt => { r("estado").textContent = txt; };
+    confVol.roles = {};   // el volumen se fija por laptop (y el general para las demás)
+    const filas = [];
+    const heredado = () => confVol.general;
+    const propio = f => (f.tipo === "rol" ? confVol.roles[f.clave] : confVol.laptops[f.clave]);
+    const efectivo = f => { const p = propio(f); return p != null ? p : heredado(f); };
+    function refrescar() {
+      if (document.activeElement !== r("general")) r("general").value = confVol.general;
+      r("generalv").textContent = pct(confVol.general);
+      filas.forEach(f => {
+        const v = efectivo(f), suyo = propio(f) != null;
+        if (document.activeElement !== f.input) f.input.value = v;
+        f.val.textContent = pct(v); f.fila.classList.toggle("hereda", !suyo); f.rest.disabled = !suyo;
+        f.rest.title = "Volver al volumen general";
+      });
+      guardarConfVol();
     }
-    return ok;
+    function fila(caja, f, titulo, sub) {
+      f.fila = el(`<div class="vol-fila"><span><b>${titulo}</b><small class="vol-sub">${sub}</small></span><input type="range" min="0" max="1" step="0.01"><b class="vol-v"></b><button class="btn mini">↺</button></div>`);
+      f.input = $("input", f.fila); f.val = $(".vol-v", f.fila); f.rest = $("button", f.fila);
+      f.input.setAttribute("aria-label", "Volumen · " + f.fila.querySelector("b").textContent);
+      f.input.oninput = () => { (f.tipo === "rol" ? confVol.roles : confVol.laptops)[f.clave] = +f.input.value; estado("Sin aplicar todavía"); refrescar(); };
+      f.rest.onclick = () => { delete (f.tipo === "rol" ? confVol.roles : confVol.laptops)[f.clave]; estado("Sin aplicar todavía"); refrescar(); };
+      filas.push(f); caja.appendChild(f.fila);
+    }
+    // Una fila por laptop: las conectadas (esta incluida) y las que tengan volumen guardado aunque no estén ahora
+    let firma = "";
+    function laptops() {
+      const vivas = R.estado.sala.filter(c => c.nombre).map(c => ({ nombre: c.nombre, rol: c.rol, vol: c.vol, son: c.son }));
+      if (R.estado.nombre) vivas.unshift({ nombre: R.estado.nombre, rol: rolId, vol: volGeneral, son: sonidoOn, yo: true });
+      const todas = vivas.slice();
+      Object.keys(confVol.laptops).forEach(n => { if (!todas.some(c => c.nombre === n)) todas.push({ nombre: n, rol: null, fuera: true }); });
+      return todas;
+    }
+    function pintarLaptops(forzar) {
+      const ls = laptops(), nueva = ls.map(c => c.nombre + "|" + c.rol + "|" + !!c.fuera).join(",");
+      if (nueva !== firma || forzar) {
+        firma = nueva;
+        for (let i = filas.length - 1; i >= 0; i--) if (filas[i].tipo === "laptop") filas.splice(i, 1);
+        r("laptops").innerHTML = ls.length ? "" : `<p class="muted small">Ninguna conectada todavía.</p>`;
+        ls.forEach(c => fila(r("laptops"), { tipo: "laptop", clave: c.nombre, rol: c.rol },
+          esc(c.nombre) + (c.yo ? " · esta laptop" : ""),
+          c.fuera ? "No conectada ahora · su volumen queda guardado" : esc(nombreRol(c.rol)) + (c.vol != null ? ` · ahora ${c.son ? "🔊" : "🔇"} ${pct(c.vol)}` : "")));
+      } else {
+        // solo actualiza lo que informa cada laptop (sin rehacer las filas, por si estás moviendo una)
+        ls.forEach(c => { const f = filas.find(x => x.tipo === "laptop" && x.clave === c.nombre); if (f && !c.fuera) $(".vol-sub", f.fila).textContent = nombreRol(c.rol) + (c.vol != null ? ` · ahora ${c.son ? "🔊" : "🔇"} ${pct(c.vol)}` : ""); });
+      }
+      refrescar();
+    }
+    r("general").oninput = () => { confVol.general = +r("general").value; estado("Sin aplicar todavía"); refrescar(); };
+    r("aplicar").onclick = async () => {
+      const ok = await igualarVolumen(), n = R.estado.sala.length;
+      estado(ok ? `✓ Aplicado a ${n + 1} ${n ? "laptops" : "laptop"} (esta incluida)` : "⚠ No se pudo enviar: ¿la sala sigue abierta?");
+    };
+    // presets
+    const pintarPresets = elegido => {
+      const nombres = Object.keys(presetsVol).sort((a, b) => a.localeCompare(b));
+      const sel = r("lista"); sel.innerHTML = "";
+      if (!nombres.length) sel.add(new Option("(sin presets guardados)", ""));
+      nombres.forEach(n => sel.add(new Option(n, n)));
+      if (elegido && presetsVol[elegido]) sel.value = elegido;
+      r("cargar").disabled = r("borrar").disabled = !nombres.length;
+    };
+    r("guardar").onclick = async () => {
+      const n = r("nombre").value.trim() || r("lista").value || "Presentación";
+      presetsVol[n] = normConfVol(confVol);
+      const enApp = await guardarPresetsVol();
+      pintarPresets(n); r("nombre").value = "";
+      estado(`💾 Preset «${n}» guardado` + (enApp ? " en esta computadora" : " en este navegador"));
+    };
+    r("cargar").onclick = async () => {
+      const n = r("lista").value; if (!presetsVol[n]) return;
+      confVol = normConfVol(presetsVol[n]); confVol.roles = {}; pintarLaptops(true);
+      // cargar un preset lo manda de inmediato a toda la orquesta
+      estado(`📂 «${n}» cargado, aplicando…`);
+      const ok = await igualarVolumen(), k = R.estado.sala.length;
+      estado(ok ? `📂 «${n}» aplicado a ${k + 1} ${k ? "laptops" : "laptop"} (esta incluida)` : `📂 «${n}» cargado, pero no se pudo enviar: ¿la sala sigue abierta?`);
+    };
+    let borrarListo = null;
+    r("borrar").onclick = async () => {
+      const n = r("lista").value; if (!presetsVol[n]) return;
+      if (borrarListo !== n) { borrarListo = n; r("borrar").textContent = "¿Borrar «" + n + "»?"; setTimeout(() => { borrarListo = null; r("borrar").textContent = "🗑 Borrar"; }, 3000); return; }
+      delete presetsVol[n]; borrarListo = null; r("borrar").textContent = "🗑 Borrar";
+      await guardarPresetsVol(); pintarPresets(); estado(`🗑 «${n}» borrado`);
+    };
+    r("exportar").onclick = () => {
+      const blob = new Blob([JSON.stringify({ genesis: "presets-volumen", version: 1, actual: confVol, presets: presetsVol }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "genesis-volumenes.json";
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      estado("⬇ Archivo exportado: genesis-volumenes.json");
+    };
+    r("importar").onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text()), lista = d && d.presets ? d.presets : d;
+        let n = 0; for (const k in lista) if (lista[k] && typeof lista[k] === "object" && v01(lista[k].general) != null) { presetsVol[k.slice(0, 60)] = normConfVol(lista[k]); n++; }
+        if (!n) throw new Error("no trae presets de Genesis");
+        await guardarPresetsVol(); pintarPresets(); estado(`⬆ ${n} ${n === 1 ? "preset importado" : "presets importados"}`);
+      } catch (err) { estado("⚠ No se pudo importar: " + err.message); }
+    };
+    pintarPresets(); pintarLaptops(true);
+    traerPresetsVol().then(enApp => {
+      pintarPresets();
+      r("donde").textContent = enApp ? "Los presets quedan guardados en esta computadora (y en este navegador). Para llevarlos a otra computadora: ⬇ Exportar y ⬆ Importar."
+        : "Los presets quedan guardados en este navegador. Para llevarlos a otra computadora: ⬇ Exportar y ⬆ Importar.";
+    });
+    const iv = setInterval(() => pintarLaptops(false), 1000);
+    abrirVentana("🔊 Volúmenes de la orquesta", cuerpo, { clase: "ventana-vol", alCerrar: () => clearInterval(iv) });
   }
   // Teclado MIDI USB: las notas van al instrumento de la pantalla (los teclados)
   let midiListo = false;
@@ -1336,17 +1488,12 @@
   // La sala del maestro: quiénes están conectados, con qué rol y cuánto tarda su wifi
   function ventanaSala() {
     const cuerpo = el(`<div class="sala"><p class="muted small">Las laptops aparecen al abrir la app → <b>Unirme a una sala</b>. Retardo = ida y vuelta por el wifi (lo que importa es que sea estable; el inicio ya lo compensa).</p>
-      <div class="vol-sala"><b>🔊 Volumen de la sala</b>
-        <p class="muted small">Que cada laptop tenga el volumen del <b>computador al 100 %</b>; con un clic, la app de toda la orquesta (esta incluida) queda en este nivel y se enciende el sonido de las que lo tenían apagado.</p>
-        <div class="fila"><label class="desliz"><span>Nivel</span><input type="range" min="0.3" max="1" step="0.05" data-r="nivel"><b data-r="nivelv"></b></label>
-          <button class="btn" data-r="aplicar">📢 Aplicar a todas</button></div></div>
+      <div class="vol-sala"><b>🔊 Volúmenes</b>
+        <p class="muted small">Que cada laptop tenga el volumen del <b>computador al 100 %</b>. Ahí eliges el volumen de cada instrumento o laptop, lo aplicas a toda la orquesta (esta incluida) y guardas presets.</p>
+        <button class="btn" data-r="volumenes">🔊 Abrir volúmenes…</button></div>
       <ul class="sala-lista"></ul></div>`);
     const lista = $(".sala-lista", cuerpo), nombreRol = id => { const r = ROLES.find(x => x.id === id); return r ? r.icono + " " + r.titulo : "eligiendo rol…"; };
-    const nivel = $("[data-r=nivel]", cuerpo), nivelv = $("[data-r=nivelv]", cuerpo);
-    const pintarNivel = () => { nivel.value = volSala; nivelv.textContent = Math.round(volSala * 100) + " %"; };
-    nivel.oninput = () => { volSala = +nivel.value; guardar("v3:volSala", volSala); pintarNivel(); };
-    $("[data-r=aplicar]", cuerpo).onclick = e => igualarVolumen(e.currentTarget);
-    pintarNivel();
+    $("[data-r=volumenes]", cuerpo).onclick = () => ventanaVolumenes();
     const volDe = c => (c.vol == null ? "—" : (c.son ? "🔊 " : "🔇 ") + Math.round(c.vol * 100) + " %");
     const pintar = () => {
       const s = R.estado.sala;
@@ -1404,7 +1551,7 @@
   let actual = null, ahoraUI = null, rolId = null;
   async function entrar(id) {
     Motor.init(); limitador(); iniciarMidi();
-    rolId = id; guardar("v3:rol", id); R.ponerRol(id);
+    rolId = id; guardar("v3:rol", id); R.ponerRol(id); volumenDelRol();
     if (Motor.subFiltro) Motor.subFiltro.frequency.setTargetAtTime(subDe(id), Motor.t, 0.05);
     history.replaceState(null, "", conRol(id));
     const rol = ROLES.find(r => r.id === id) || ROLES[0];

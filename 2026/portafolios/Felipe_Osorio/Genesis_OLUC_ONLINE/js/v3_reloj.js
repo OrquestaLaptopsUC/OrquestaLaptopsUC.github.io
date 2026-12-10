@@ -15,7 +15,8 @@
   const ID = (() => { try { let v = sessionStorage.getItem("v3:id"); if (!v) { v = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("v3:id", v); } return v; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
   const st = { modo: "local", corriendo: false, pos: 0, base: 0, t0: 0, empieza: null, offset: 0, rtt: null, conectado: false, version: -1,
     practica: false, app: APP, maestro: APP === "maestro", sala: [], rol: "",
-    vol: null, son: false, volVersion: null, volSala: null };   // vol/son: los de esta laptop (se informan al maestro)
+    vol: null, son: false, volVersion: null, volSala: null,   // vol/son: los de esta laptop (se informan al maestro)
+    nombre: NOMBRE };   // volSala: lo que fijó el maestro (un número, o { general, roles, laptops })
   const oyentes = [], oyentesVol = [];
   const avisar = () => oyentes.forEach(f => { try { f(st); } catch (e) { console.warn(e); } });
   const enRed = () => st.modo === "red" && !st.practica;
@@ -47,8 +48,8 @@
     if (e.sala) st.sala = e.sala;
     // volumen fijado por el maestro: se aplica una vez por cada cambio (también al unirse tarde a la sala)
     if (e.volVersion != null && e.volVersion !== st.volVersion) {
-      st.volVersion = e.volVersion; st.volSala = e.volSala;
-      if (e.volSala != null) oyentesVol.forEach(f => { try { f(e.volSala); } catch (err) { console.warn(err); } });
+      st.volVersion = e.volVersion; st.volSala = e.volConf || e.volSala;   // volConf: el detalle por instrumento y por laptop
+      if (st.volSala != null) oyentesVol.forEach(f => { try { f(st.volSala); } catch (err) { console.warn(err); } });
     }
     if (cambio) avisar();
   }
@@ -118,9 +119,19 @@
     // volumen de la sala (app): el maestro lo fija para todas las demás laptops con un clic
     alVolumenSala: f => oyentesVol.push(f),
     informarVolumen: (vol, son) => { st.vol = Math.round(vol * 100) / 100; st.son = !!son; },
+    // v: un número (todas igual) o { general, roles: {rol: v}, laptops: {nombre: v} }
     fijarVolumenSala: async v => {
       if (!enRed() || !st.maestro) return false;
-      try { aplicarEstado(await api("POST", { accion: "volumen", t: v })); return true; } catch (e) { return false; }
+      const cuerpo = typeof v === "number" ? { accion: "volumen", t: v } : { accion: "volumen", vol: v };
+      try { aplicarEstado(await api("POST", cuerpo)); return true; } catch (e) { return false; }
+    },
+    // presets de volumen guardados en la computadora del maestro (app); sin app devuelve null y la página usa el navegador
+    presetsVolumen: async (todos) => {
+      if (!enRed() || !st.maestro) return null;
+      try {
+        const r = await fetch(url("api/presets-volumen"), todos ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ presets: todos }) } : { cache: "no-store" });
+        if (!r.ok) return null; return (await r.json()).presets || {};
+      } catch (e) { return null; }
     },
   };
 })();

@@ -405,3 +405,30 @@ body.sin-sonido .cuenta-atras .aviso-sonido { display: block; }
 /* pantallas angostas: la cabecera baja a una segunda fila en vez de salirse (volumen y preset de efectos visibles) */
 @media (max-width: 760px) { .cabecera { flex-wrap: wrap; row-gap: 8px; padding: 10px 16px; } .vol-general { margin-left: 0; flex-wrap: wrap; } }
 .rol.maestro { border-color: var(--acento); background: linear-gradient(135deg, rgba(255,107,154,.16), transparent 70%), var(--panel); }
+
+/* 🔊 Volúmenes de la orquesta (maestro): general, por instrumento, por laptop y presets */
+.ventana.ventana-vol { max-width: min(720px, calc(100vw - 24px)); }
+.volumenes h3 { margin: 16px 0 6px; font-size: 14px; letter-spacing: .02em; color: var(--texto); }
+.volumenes h3 small { font-weight: 400; }
+.vol-lista { display: grid; gap: 4px; }
+.vol-fila { display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(120px, 2fr) 48px 36px; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: var(--panel2); }
+.vol-fila > span { display: grid; min-width: 0; }
+.vol-fila > span b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vol-fila > span small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vol-fila .vol-v { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.vol-fila input[type=range] { width: 100%; }
+.vol-fila.hereda { background: transparent; border: 1px dashed var(--borde); }
+.vol-fila.hereda .vol-v { color: var(--muted); font-weight: 400; }
+.vol-general { margin-top: 10px; background: color-mix(in srgb, var(--acento) 10%, var(--panel2)); }
+.btn.mini { padding: 4px 0; width: 32px; border-radius: 8px; font-size: 14px; }
+.btn.mini:disabled { opacity: .3; cursor: default; }
+.vol-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 4px; }
+.vol-presets { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 12px; }
+.vol-presets h3 { margin-top: 0; }
+.vol-presets .fila { margin: 8px 0; }
+.vol-presets select, .vol-presets input:not([type=file]) { flex: 1 1 200px; min-width: 0; background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: 9px 12px; font: inherit; }
+@media (max-width: 560px) {
+  .vol-fila { grid-template-columns: 1fr 48px 36px; }
+  .vol-fila > span { grid-column: 1 / -1; }
+}
+.vol-general > span b { color: var(--texto); font-size: 15px; }

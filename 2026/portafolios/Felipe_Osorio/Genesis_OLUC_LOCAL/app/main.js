@@ -35,7 +35,8 @@ function ips() {
 /* ---------------- reloj de la obra (solo cuenta cuando esta app es el maestro) ---------------- */
 // t0: hora (ms) en que la obra estaría en 0:00 · pos: segundo de la obra detenida (o donde parte) · empieza: fin de la cuenta regresiva
 const estado = { corriendo: false, t0: 0, pos: 0, version: 0, empieza: null,
-  volSala: null, volVersion: 0 };   // volumen que el maestro fija para las demás laptops (0–1; null = cada una el suyo)
+  volSala: null, volVersion: 0,   // volumen general que el maestro fija para las demás laptops (0–1; null = cada una el suyo)
+  volConf: null };                // y, si lo fijó por instrumento o por laptop: { general, roles: {rol: v}, laptops: {nombre: v} }
 const sala = new Map();   // id → { nombre, rol, rtt, vol, son, maestro, visto }  (la página del propio maestro no cuenta)
 let modo = null;          // "maestro" | "musico" | "solo" | null (pantalla de inicio)
 const ahoraMs = () => Date.now();
@@ -62,7 +63,7 @@ function aplicar(accion, t, cuenta) {
   } else if (accion === "detener") Object.assign(estado, { corriendo: false, pos: 0, empieza: null });
   estado.version++;
 }
-function reiniciarReloj() { Object.assign(estado, { corriendo: false, t0: 0, pos: 0, empieza: null, volSala: null }); estado.version++; estado.volVersion++; sala.clear(); }
+function reiniciarReloj() { Object.assign(estado, { corriendo: false, t0: 0, pos: 0, empieza: null, volSala: null, volConf: null }); estado.version++; estado.volVersion++; sala.clear(); }
 
 /* ---------------- servidor: la página v3 (web/), la pantalla de inicio (ui/) y el reloj (api/) ---------------- */
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -92,6 +93,7 @@ function manejar(req, res) {
     // el reloj solo existe mientras esta app es el maestro (así nadie se une por error a una laptop que no abrió sala)
     if (modo !== "maestro") return responder(res, { error: "esta laptop no tiene la sala abierta" }, 404);
     if (ruta === "/api/hora") return responder(res, { ms: ahoraMs() });
+    if (ruta === "/api/presets-volumen") return presetsVolumen(req, res);
     if (ruta === "/api/info") return responder(res, { ips: ips(), puerto: puerto, nombre: EQUIPO });
     if (ruta === "/api/reloj" && req.method === "GET") {
       const id = u.searchParams.get("id");
@@ -106,9 +108,11 @@ function manejar(req, res) {
         try {
           const d = JSON.parse(cuerpo || "{}");
           if (d.accion === "volumen") {   // el maestro fija el volumen de todas las demás laptops (no toca el reloj)
-            const v = +d.t;
+            const conf = d.vol ? limpiarVolConf(d.vol) : null;
+            const v = conf ? conf.general : +d.t;
             if (!(v >= 0 && v <= 1)) return responder(res, { error: "volumen entre 0 y 1" }, 400);
-            estado.volSala = v; estado.volVersion++;
+            // volSala (un número) lo entienden también las apps anteriores; volConf trae el detalle por instrumento y por laptop
+            estado.volSala = v; estado.volConf = conf; estado.volVersion++;
             return responder(res, foto());
           }
           if (!["iniciar", "pausar", "ir", "detener"].includes(d.accion)) return responder(res, { error: "acción desconocida" }, 400);
@@ -122,6 +126,34 @@ function manejar(req, res) {
   }
   if (ruta.startsWith("/_app/")) return archivo(res, UI, ruta.slice(6));
   return archivo(res, WEB, ruta === "/" ? "v3.html" : ruta);
+}
+/* ---------------- volúmenes de la sala: detalle por instrumento/laptop y presets ---------------- */
+const vol01 = x => { const v = +x; return v >= 0 && v <= 1 ? Math.round(v * 100) / 100 : null; };
+function limpiarVolConf(c) {
+  if (!c || typeof c !== "object") return null;
+  const g = vol01(c.general); if (g == null) return null;
+  const mapa = m => { const o = {}; if (m && typeof m === "object") Object.keys(m).slice(0, 60).forEach(k => { const v = vol01(m[k]); if (v != null && k.length <= 80) o[k] = v; }); return o; };
+  return { general: g, roles: mapa(c.roles), laptops: mapa(c.laptops) };
+}
+// Los presets se guardan en esta computadora (carpeta de datos de la app), para que estén al volver a abrirla.
+// Solo la página de esta misma laptop (127.0.0.1) puede cambiarlos.
+const ARCHIVO_PRESETS = () => path.join(app.getPath("userData"), "presets-volumen.json");
+function leerPresets() { try { const o = JSON.parse(fs.readFileSync(ARCHIVO_PRESETS(), "utf8")); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+function presetsVolumen(req, res) {
+  if (req.method === "GET") return responder(res, { presets: leerPresets() });
+  const local = /^(::ffff:)?127\.0\.0\.1$|^::1$/.test(req.socket.remoteAddress || "");
+  if (req.method !== "POST" || !local) return responder(res, { error: "solo desde esta laptop" }, 403);
+  let cuerpo = "";
+  req.on("data", c => { cuerpo += c; if (cuerpo.length > 2e5) req.destroy(); });
+  req.on("end", () => {
+    try {
+      const d = JSON.parse(cuerpo || "{}"), todos = {};
+      Object.keys(d.presets || {}).slice(0, 100).forEach(n => { const c = limpiarVolConf(d.presets[n]); if (c && n.length <= 60) todos[n] = c; });
+      fs.mkdirSync(path.dirname(ARCHIVO_PRESETS()), { recursive: true });
+      fs.writeFileSync(ARCHIVO_PRESETS(), JSON.stringify(todos, null, 2));
+      responder(res, { presets: todos });
+    } catch (e) { responder(res, { error: e.message }, 400); }
+  });
 }
 let puerto = PUERTO_PREFERIDO;
 const servidor = http.createServer({ keepAliveTimeout: 15000 }, manejar);

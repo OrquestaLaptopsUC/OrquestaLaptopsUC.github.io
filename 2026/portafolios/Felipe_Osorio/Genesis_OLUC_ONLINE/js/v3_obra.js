@@ -103,7 +103,7 @@
   // x, y: posición en % del dibujo (x de izquierda a derecha, y desde el público hacia el fondo).
   P.disposicion = [
     { n: 10, rol: "guitarra",   quien: "Felipe",  x: 50, y: 24 },
-    { n: 8,  rol: "teclado-1",  quien: "Lucas",   x: 27, y: 40 },
+    { n: 8,  rol: "teclado-1",  quien: "Lucas/Alvaro", x: 27, y: 40 },
     { n: 3,  rol: "teclado-2",  quien: "Lukas",   x: 73, y: 40 },
     { n: 4,  rol: "teclado-4",  quien: "Vero",    x: 50, y: 55 },
     { n: 7,  rol: "teclado-3",  quien: "Gabriel", x: 50, y: 70 },
