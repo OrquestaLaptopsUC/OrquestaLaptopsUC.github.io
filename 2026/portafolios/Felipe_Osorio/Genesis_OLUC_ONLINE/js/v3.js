@@ -533,7 +533,7 @@
         const s = await cargarSonido(mu.archivo);
         if (defFL) { try { ajusteVol = lim(rmsDe((await cargarSonido(defFL.archivo)).buffer) / rmsDe(s.buffer), 0.3, 2); } catch (e) { ajusteVol = 1; } }
         k.buffer = s.buffer; bucle = s.bucle; k.base = mu.real + desplaz; return;
-      } catch (e) { console.warn("sonido:", e.message); }
+      } catch (e) { console.warn("sonido:", e.message); avisoSinMuestra(); }
       k.buffer = null; bucle = null; ajusteVol = 1;   // sin la muestra, el sintetizador del teclado
     }
     await ponerSonido();
@@ -845,7 +845,7 @@
   async function crearAmbiente(perfil, caja) {
     const def = P.sonidos && P.sonidos[perfil.id], pista = await pistaDe(perfil.id);
     let a = null;
-    if (def) { try { a = await ambienteComoOrquesta(perfil, pista); } catch (e) { console.warn(e.message); } }
+    if (def) { try { a = await ambienteComoOrquesta(perfil, pista); } catch (e) { console.warn(e.message); avisoSinMuestra(); } }
     if (!a) { a = new Ambiente(perfil.preset); ajusteLimpio(a, perfil.id); a.p.vol *= nivelDe(perfil.id); a.aplicar(); }   // sin sample: el sintetizado
     caja.innerHTML = "";
     const fila = el(`<div class="fila opciones"><button class="btn grande" data-r="on">Encender</button>
@@ -918,9 +918,7 @@
     caja.append(red, orq, lista);
     if (R.estado.maestro) {
       const i = await R.info();
-      red.innerHTML = `🎛️ <b>Eres el maestro.</b> Las demás laptops abren la app Genesis → <b>Unirme a una sala</b> y eligen esta`
-        + (i && i.ips.length ? ` (o escriben <code>${i.ips.map(esc).join("</code> o <code>")}</code>).` : ".")
-        + ` Al iniciar hay una cuenta regresiva de 3 s y todas parten juntas.`;
+      red.innerHTML = `🎛️ <b>Eres el maestro.</b> ` + textoUnirse(i) + ` Al iniciar hay una cuenta regresiva de 3 s y todas parten juntas.`;
     } else if (R.estado.app === "musico") red.innerHTML = `🔗 <b>Conectado al maestro.</b> El cronómetro lo maneja el maestro.`;
     else if (R.estado.modo === "red") {
       const i = await R.info();
@@ -1299,7 +1297,13 @@
   }
   const avisoVol = el(`<div class="aviso-vol" hidden></div>`); document.body.appendChild(avisoVol);
   let avisoVolT = 0;
-  function mostrarAvisoVol(txt) { avisoVol.textContent = txt; avisoVol.hidden = false; clearTimeout(avisoVolT); avisoVolT = setTimeout(() => { avisoVol.hidden = true; }, 3500); }
+  function mostrarAvisoVol(txt, ms = 3500) { avisoVol.textContent = txt; avisoVol.hidden = false; clearTimeout(avisoVolT); avisoVolT = setTimeout(() => { avisoVol.hidden = true; }, ms); }
+  // si no se pudo leer el sonido de FL (p. ej. abriendo el archivo con doble clic sin la carpeta embebidos/), se avisa:
+  // suena el sintetizado de respaldo, que no es el sonido de la obra
+  function avisoSinMuestra() {
+    mostrarAvisoVol("⚠ No se pudo cargar el sonido de la obra: suena uno sintetizado de respaldo."
+      + (location.protocol === "file:" ? " Abriste el archivo con doble clic y falta la carpeta embebidos/ junto a esta página." : ""), 9000);
+  }
   R.alVolumenSala(c => {
     // vale para TODA la orquesta, también la laptop maestro; y si el sonido estaba apagado, lo enciende
     // (la app permite sonar sin un toque: autoplay-policy en app/main.js)
@@ -1485,11 +1489,37 @@
     if (n === cuentaPrevia) return; cuentaPrevia = n;
     cuentaAtras.hidden = !n; $("b", cuentaAtras).textContent = n;
   }
+  // Cómo se unen los intérpretes: con Genesis Sala, la dirección corta (genesis.local) o la IP en cualquier navegador
+  function textoUnirse(i) {
+    const ips = (i && i.ips) || [];
+    if (i && i.direccion) {
+      const p = /:(\d+)$/.exec(i.direccion.replace(/^https?:\/\//, "")), puerto = p ? ":" + p[1] : "";
+      return `Los intérpretes abren en Safari o Chrome <b class="dir-sala">${esc(i.direccion.replace(/^https?:\/\//, ""))}</b>`
+        + (ips.length ? ` (o <code>${ips.map(ip => esc(ip + puerto)).join("</code> o <code>")}</code>)` : "")
+        + `, sin instalar nada; con la app Genesis: <b>Unirme a una sala</b>.`;
+    }
+    return `Las demás laptops abren la app Genesis → <b>Unirme a una sala</b> y eligen esta` + (ips.length ? ` (o escriben <code>${ips.map(esc).join("</code> o <code>")}</code>).` : ".");
+  }
+  // En el navegador (sin la app) unido a una sala: se pide una vez el nombre de esta laptop, para que el maestro la
+  // reconozca en 👥 Sala y le pueda fijar su volumen. La app ya lo sabe (nombre del computador).
+  let nombrePedido = false;
+  function pedirNombreLaptop() {
+    if (nombrePedido || R.estado.nombre || R.estado.maestro || R.estado.app || R.estado.modo !== "red") return;
+    nombrePedido = true;
+    const d = (P.disposicion || []).find(x => x.rol === rolId);
+    const sugerido = d ? `Laptop ${d.n} · ${d.quien}` : "";
+    const cuerpo = el(`<form class="nombre-laptop"><p>Estás en la sala del maestro. ¿Cómo se llama esta laptop? Así el maestro la reconoce y le ajusta el volumen.</p>
+      <div class="fila"><input maxlength="60" required aria-label="Nombre de esta laptop" placeholder="Ej. Laptop 8 · Lucas"><button class="btn grande">Listo</button></div></form>`);
+    const inp = $("input", cuerpo); inp.value = sugerido;
+    const v = abrirVentana("💻 Esta laptop", cuerpo, { alCerrar: () => { if (!R.estado.nombre) R.ponerNombre(inp.value || sugerido || "Laptop"); } });
+    cuerpo.onsubmit = e => { e.preventDefault(); R.ponerNombre(inp.value); v.close(); };
+    setTimeout(() => { inp.focus(); inp.select(); }, 50);
+  }
   // La sala del maestro: quiénes están conectados, con qué rol y cuánto tarda su wifi
   function ventanaSala() {
-    const cuerpo = el(`<div class="sala"><p class="muted small">Las laptops aparecen al abrir la app → <b>Unirme a una sala</b>. Retardo = ida y vuelta por el wifi (lo que importa es que sea estable; el inicio ya lo compensa).</p>
+    const cuerpo = el(`<div class="sala"><p class="muted small">Las laptops aparecen al unirse a la sala. Retardo = ida y vuelta por el wifi (lo que importa es que sea estable; el inicio ya lo compensa).</p>
       <div class="vol-sala"><b>🔊 Volúmenes</b>
-        <p class="muted small">Que cada laptop tenga el volumen del <b>computador al 100 %</b>. Ahí eliges el volumen de cada instrumento o laptop, lo aplicas a toda la orquesta (esta incluida) y guardas presets.</p>
+        <p class="muted small">Que cada laptop tenga el volumen del <b>computador al 100 %</b>. Ahí eliges el volumen de cada laptop, lo aplicas a toda la orquesta (esta incluida) y guardas presets.</p>
         <button class="btn" data-r="volumenes">🔊 Abrir volúmenes…</button></div>
       <ul class="sala-lista"></ul></div>`);
     const lista = $(".sala-lista", cuerpo), nombreRol = id => { const r = ROLES.find(x => x.id === id); return r ? r.icono + " " + r.titulo : "eligiendo rol…"; };
@@ -1501,7 +1531,7 @@
         : `<li class="muted">Nadie más todavía.</li>`;
     };
     pintar(); const iv = setInterval(pintar, 1000);
-    R.info().then(i => { if (i && i.ips && i.ips.length) $("p", cuerpo).insertAdjacentHTML("afterend", `<p class="small">Si una laptop no encuentra la sala sola, que escriba la IP de esta: <code>${i.ips.map(esc).join("</code> o <code>")}</code></p>`); });
+    R.info().then(i => { if (i) $("p", cuerpo).insertAdjacentHTML("afterend", `<p class="unirse small">${textoUnirse(i)}</p>`); });
     abrirVentana("👥 Sala", cuerpo, { alCerrar: () => clearInterval(iv) });
   }
   // La dirección de la página con el rol (sin perder ?app=…&maestro=… de la app de escritorio)
@@ -1552,6 +1582,8 @@
   async function entrar(id) {
     Motor.init(); limitador(); iniciarMidi();
     rolId = id; guardar("v3:rol", id); R.ponerRol(id); volumenDelRol();
+    setTimeout(pedirNombreLaptop, 1500);
+    if (!R.estado.app && navigator.wakeLock) { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }   // que la pantalla no se apague tocando
     if (Motor.subFiltro) Motor.subFiltro.frequency.setTargetAtTime(subDe(id), Motor.t, 0.05);
     history.replaceState(null, "", conRol(id));
     const rol = ROLES.find(r => r.id === id) || ROLES[0];

@@ -432,3 +432,7 @@ body.sin-sonido .cuenta-atras .aviso-sonido { display: block; }
   .vol-fila > span { grid-column: 1 / -1; }
 }
 .vol-general > span b { color: var(--texto); font-size: 15px; }
+/* cómo se unen los intérpretes (Genesis Sala) y el nombre de la laptop en el navegador */
+.dir-sala { display: inline-block; font-size: 1.25em; padding: 1px 8px; border-radius: 8px; background: color-mix(in srgb, var(--acento) 22%, transparent); color: var(--texto); letter-spacing: .01em; }
+.unirse { margin: 6px 0 10px; }
+.nombre-laptop input { flex: 1 1 220px; min-width: 0; background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; font: inherit; }

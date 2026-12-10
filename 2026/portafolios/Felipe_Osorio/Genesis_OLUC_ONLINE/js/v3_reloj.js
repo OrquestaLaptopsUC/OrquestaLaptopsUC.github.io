@@ -3,14 +3,16 @@
      y lo siguen. Al iniciar, el maestro no dice "parte ya" sino "parte a la hora X" (≈ 3 s después): todos alcanzan a
      enterarse y arrancan juntos, aunque el wifi tarde distinto en cada laptop. Cada laptop mide la diferencia entre su
      hora y la del maestro (la medición de viaje más corto, la más exacta) y vuelve a medir cada 10 s.
-   · En el navegador: con servidor.py funciona igual que en la v2 (cronómetro en red); sin servidor (GitHub Pages o el
+   · En el navegador: abriendo la sala del maestro (Genesis Sala → http://genesis.local, o la IP del maestro) cada
+     laptop se une sin instalar nada; con servidor.py funciona igual que en la v2. Sin servidor (GitHub Pages o el
      archivo abierto con doble clic) cada laptop tiene su propio cronómetro.
    Parámetros de la página: ?app=maestro | ?app=musico&maestro=http://IP:PUERTO | ?app=solo  (&nombre=… para la sala) */
 (function () {
   const q = new URLSearchParams(location.search);
   const APP = q.get("app") || "";
   const BASE = (q.get("maestro") || "").replace(/\/?$/, q.get("maestro") ? "/" : "");
-  const NOMBRE = q.get("nombre") || "";
+  // nombre de esta laptop (para la sala y los volúmenes del maestro): la app lo pone; en el navegador se pide una vez
+  const NOMBRE = q.get("nombre") || (() => { try { return JSON.parse(localStorage.getItem("genesis:v3:nombreLaptop")) || ""; } catch (e) { return ""; } })();
   const CUENTA = 3;   // segundos de cuenta regresiva al iniciar en red
   const ID = (() => { try { let v = sessionStorage.getItem("v3:id"); if (!v) { v = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("v3:id", v); } return v; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
   const st = { modo: "local", corriendo: false, pos: 0, base: 0, t0: 0, empieza: null, offset: 0, rtt: null, conectado: false, version: -1,
@@ -35,7 +37,7 @@
 
   const url = ruta => BASE + ruta;
   async function api(metodo, cuerpo) {
-    const extra = metodo === "GET" ? `?id=${ID}&rol=${encodeURIComponent(st.rol)}&nombre=${encodeURIComponent(NOMBRE)}&rtt=${st.rtt == null ? "" : st.rtt}&vol=${st.vol == null ? "" : st.vol}&son=${st.son ? 1 : 0}${st.maestro ? "&yo=maestro" : ""}` : "";
+    const extra = metodo === "GET" ? `?id=${ID}&rol=${encodeURIComponent(st.rol)}&nombre=${encodeURIComponent(st.nombre)}&rtt=${st.rtt == null ? "" : st.rtt}&vol=${st.vol == null ? "" : st.vol}&son=${st.son ? 1 : 0}${st.maestro ? "&yo=maestro" : ""}` : "";
     const r = await fetch(url("api/reloj") + extra, { method: metodo, cache: "no-store",
       headers: cuerpo ? { "Content-Type": "application/json" } : undefined, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
     if (!r.ok) throw new Error("reloj " + r.status);
@@ -114,6 +116,7 @@
   window.RelojV3 = {
     estado: st, ahora, cuenta, conectar, info, practicarSolo, enRed, manda,
     ponerRol: rol => { st.rol = rol || ""; },
+    ponerNombre: n => { st.nombre = String(n || "").trim().slice(0, 60); try { localStorage.setItem("genesis:v3:nombreLaptop", JSON.stringify(st.nombre)); } catch (e) {} },
     iniciar: t => enviar("iniciar", t), pausar: () => enviar("pausar"), ir: t => enviar("ir", t), detener: () => enviar("detener"),
     alCambiar: f => oyentes.push(f),
     // volumen de la sala (app): el maestro lo fija para todas las demás laptops con un clic
