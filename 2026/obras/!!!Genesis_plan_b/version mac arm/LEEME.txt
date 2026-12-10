@@ -14,6 +14,13 @@ EN LAS LAPTOPS DE LOS INTÉRPRETES (mismo wifi/router)
   · Consejo: guarden genesis.local como favorito; el día del concierto es un clic.
   · Las laptops con la app Genesis también pueden unirse: «Unirme a una sala».
 
+ACCESOS DE UN CLIC PARA LOS INTÉRPRETES (carpeta «para interpretes»)
+  Copia «Accesos Genesis (Mac).zip» a cada laptop de intérprete con Mac y haz doble clic para descomprimir:
+  · «1 Entrar a Genesis»: abre Chrome en genesis.local.
+  · «2 Entrar por IP (si el 1 no funciona)»: busca solo el PC maestro en la red (unos segundos) y abre Chrome con su IP.
+  La primera vez: clic derecho → Abrir → Abrir (o Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente»).
+  Si Chrome no está instalado, se abre el navegador por defecto (Safari).
+
 LA PRIMERA VEZ (Mac con chip Apple)
   1. Doble clic en «GenesisSala-mac-chip-apple.zip»: aparece «Genesis Sala» (viene en zip para que el Mac
      lo pueda abrir con doble clic).

@@ -14,6 +14,12 @@ EN LAS LAPTOPS DE LOS INTÉRPRETES (mismo wifi/router)
   · Consejo: guarden genesis.local como favorito; el día del concierto es un clic.
   · Las laptops con la app Genesis también pueden unirse: «Unirme a una sala».
 
+ACCESOS DE UN CLIC PARA LOS INTÉRPRETES (carpeta «para interpretes»)
+  Copia estos archivos a cada laptop de intérprete con Windows (escritorio, por ejemplo):
+  · «1 Entrar a Genesis.bat»: abre Chrome en genesis.local.
+  · «2 Entrar por IP (si el 1 no funciona).bat»: busca solo el PC maestro en la red (3 segundos) y abre Chrome con su IP.
+  Si Windows avisa al abrirlos la primera vez: Más información → Ejecutar de todas formas.
+
 LA PRIMERA VEZ
   · Si aparece «Windows protegió su PC»: Más información → Ejecutar de todas formas.
   · Cuando el firewall pregunte, permite el acceso en REDES PRIVADAS (si no, nadie se puede conectar).
