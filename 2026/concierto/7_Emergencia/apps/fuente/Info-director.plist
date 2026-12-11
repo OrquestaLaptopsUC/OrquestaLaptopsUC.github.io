@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>es</string>
-	<key>CFBundleExecutable</key><string>EnjambresDirector</string>
+	<key>CFBundleExecutable</key><string>EmergenciaDirector</string>
 	<key>CFBundleIdentifier</key><string>cl.uc.oluc.enjambres-director</string>
-	<key>CFBundleName</key><string>Enjambres Director</string>
-	<key>CFBundleDisplayName</key><string>Enjambres Director</string>
+	<key>CFBundleName</key><string>Emergencia Director</string>
+	<key>CFBundleDisplayName</key><string>Emergencia Director</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>1.0</string>
 	<key>CFBundleVersion</key><string>1</string>
@@ -21,6 +21,6 @@
 		<key>NSAllowsArbitraryLoads</key><true/>
 		<key>NSAllowsLocalNetworking</key><true/>
 	</dict>
-	<key>NSLocalNetworkUsageDescription</key><string>Enjambres Director recibe a las laptops de la Orquesta de Laptops UC en la red local.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>Emergencia Director recibe a las laptops de la Orquesta de Laptops UC en la red local.</string>
 </dict>
 </plist>

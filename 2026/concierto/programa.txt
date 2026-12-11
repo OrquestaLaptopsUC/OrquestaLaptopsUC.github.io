@@ -1,10 +1,11 @@
 titulo: Concierto final 2026
 
 == Dawn of Computer Music
-app 1_Dawn/Dawn Intérprete
+maestra: app 1_Dawn/Dawn Directora
+excepto maestra: app 1_Dawn/Dawn Intérprete
 
 == II Muerte eléctrica en un mundo
-web http://192.168.0.107:8080
+web http://192.168.0.108:8080
 
 == III Genesis OLUC
 app 3_Genesis/Genesis
@@ -16,7 +17,8 @@ app 4_TheWorld/appcompacta/Orquesta TWLR
 web 6_Yo_tenia/yo_tenia_10_laptops.html
 
 == VII Emergencia de fase
-app 7_Emergencia/apps/Enjambres	
+maestra: app 7_Emergencia/apps/Emergencia Director
+excepto maestra: app 7_Emergencia/apps/Emergencia
 
 == VIII Rastros
 max 8_Rastros/Rastros_Laptops_Patch.maxpat

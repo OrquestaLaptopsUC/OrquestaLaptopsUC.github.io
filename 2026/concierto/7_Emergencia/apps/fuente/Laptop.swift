@@ -53,13 +53,13 @@ final class DelegadoLaptop: DelegadoWeb, NSApplicationDelegate, NSWindowDelegate
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.mainMenu = armarMenu(nombre: "Enjambres", propios: [
+        NSApp.mainMenu = armarMenu(nombre: "Emergencia", propios: [
             itemMenu("Número de esta laptop…", #selector(cambiarNumero(_:)), "n", self),
             itemMenu("Dirección del director…", #selector(cambiarServidor(_:)), "d", self),
         ], ventana: [
             itemMenu("Volver a conectar", #selector(reconectar(_:)), "r", self),
         ])
-        ventana = nuevaVentana(titulo: "Enjambres", ancho: 1280, alto: 800)
+        ventana = nuevaVentana(titulo: "Emergencia de fase", ancho: 1280, alto: 800)
         ventana.delegate = self
         let cont = ventana.contentView!
         web = nuevaWeb(manejador: nil)
@@ -80,7 +80,7 @@ final class DelegadoLaptop: DelegadoWeb, NSApplicationDelegate, NSWindowDelegate
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { return true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if !enObra { return .terminateNow }
-        return preguntar("¿Salir de Enjambres?", "Esta laptop dejará de sonar.", si: "Salir", no: "Seguir tocando") ? .terminateNow : .terminateCancel
+        return preguntar("¿Salir de Emergencia?", "Esta laptop dejará de sonar.", si: "Salir", no: "Seguir tocando") ? .terminateNow : .terminateCancel
     }
 
     // MARK: buscar al director
@@ -99,11 +99,11 @@ final class DelegadoLaptop: DelegadoWeb, NSApplicationDelegate, NSWindowDelegate
     func pintarCartel() {
         let n = numero
         let puntos = String(repeating: ".", count: intentos % 4)
-        var t = "ENJAMBRES · LAPTOP \(n > 0 ? String(n) : "?")\n\nBuscando al director en \(servidor)\(puntos)"
+        var t = "EMERGENCIA DE FASE · LAPTOP \(n > 0 ? String(n) : "?")\n\nBuscando al director en \(servidor)\(puntos)"
         if intentos > 4 {
-            t += "\n\nEl director tiene que abrir «Enjambres Director», y esta laptop estar en la red OLUC.\nSi macOS pregunta por la red local, responde Permitir."
+            t += "\n\nEl director tiene que abrir «Emergencia Director», y esta laptop estar en la red OLUC.\nSi macOS pregunta por la red local, responde Permitir."
         }
-        if n == 0 { t += "\n\nFalta el número de esta laptop: menú Enjambres → Número de esta laptop (⌘N)." }
+        if n == 0 { t += "\n\nFalta el número de esta laptop: menú Emergencia → Número de esta laptop (⌘N)." }
         if !aviso.isEmpty { t += "\n\n\(aviso)" }
         cartel.stringValue = t
     }
@@ -121,15 +121,19 @@ final class DelegadoLaptop: DelegadoWeb, NSApplicationDelegate, NSWindowDelegate
     }
 
     func entrar() {
-        guard let url = URL(string: "http://\(servidor)\(RUTA_OBRA)?num=\(numero)&auto=1") else {
-            aviso = "La dirección «\(servidor)» no es válida: cámbiala en el menú Enjambres."
-            pintarCartel()
-            return
-        }
         enObra = true
-        aviso = ""
         reloj?.invalidate()
-        web.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10))
+        let srv = servidor, n = numero
+        rutaDeLaObra(srv) { [weak self] ruta in
+            guard let yo = self else { return }
+            guard let url = URL(string: "http://\(srv)\(ruta)index.html?num=\(n)&auto=1") else {
+                yo.aviso = "La dirección «\(srv)» no es válida: cámbiala en el menú Emergencia."
+                yo.buscar()
+                return
+            }
+            yo.aviso = ""
+            yo.web.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10))
+        }
     }
 
     // MARK: la página
@@ -142,7 +146,7 @@ final class DelegadoLaptop: DelegadoWeb, NSApplicationDelegate, NSWindowDelegate
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         if navigationResponse.isForMainFrame, let r = navigationResponse.response as? HTTPURLResponse, r.statusCode >= 400 {
-            aviso = "El servidor del director respondió \(r.statusCode): no tiene la versión de concierto de Enjambres."
+            aviso = "El servidor del director respondió \(r.statusCode): no tiene la versión de concierto de la obra."
             decisionHandler(.cancel)
             return
         }

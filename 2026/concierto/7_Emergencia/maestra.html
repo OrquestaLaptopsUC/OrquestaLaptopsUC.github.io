@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ENJAMBRES · MAESTRA</title>
+<title>EMERGENCIA DE FASE · MAESTRA</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
   :root{--mio:var(--acc2)}
@@ -86,7 +86,7 @@
 <body>
 
 <header>
-  <h1>ENJAMBRES</h1>
+  <h1>EMERGENCIA DE FASE</h1>
   <span class="chip maestra">MAESTRA</span>
   <span id="dir"></span>
   <span class="grow"></span>
@@ -651,7 +651,7 @@ editor = new EditorPartitura($("hPartitura"), {
     if (!est) return;
     const p = Object.assign({}, est.partitura, { mod: est.partitura.mod || Date.now() });
     if (!nativo({ cmd: "guardarPartitura", texto: JSON.stringify(p, null, 1) }))
-      editor.estado("en el navegador la partitura se guarda con exportar; con la app Enjambres Director, «guardar» escribe partitura.js");
+      editor.estado("en el navegador la partitura se guarda con exportar; con la app Emergencia Director, «guardar» escribe partitura.js");
   },
   carriles: () => est ? est.laptops.filter(l => !l.maestra).map(l => l.num) : [],
   color: n => (porNum.get(n) || {}).color || Enjambres.colorDe(n),

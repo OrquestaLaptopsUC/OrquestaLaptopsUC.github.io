@@ -9,8 +9,24 @@
 import AppKit
 import WebKit
 
-let RUTA_OBRA = "/obras/enjambres-concierto/"
+let RUTA_REPOSITORIO = "/obras/enjambres-concierto/"     // la obra dentro del repositorio de la orquesta
 let APP_SERVIDOR = "oluc-enjambres"
+
+/// ¿Existe esa dirección (responde 200)?
+func existe(_ direccion: String, espera: TimeInterval = 1.5, _ fin: @escaping (Bool) -> Void) {
+    guard let url = URL(string: direccion) else { fin(false); return }
+    let pedido = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: espera)
+    URLSession.shared.dataTask(with: pedido) { _, respuesta, _ in
+        let ok = (respuesta as? HTTPURLResponse)?.statusCode == 200
+        DispatchQueue.main.async { fin(ok) }
+    }.resume()
+}
+
+/// Dónde sirve la obra ese servidor: en la raíz ("/", la carpeta de concierto, que se basta sola)
+/// o en /obras/enjambres-concierto/ (cuando el director sirve el repositorio completo).
+func rutaDeLaObra(_ servidor: String, _ fin: @escaping (String) -> Void) {
+    existe("http://\(servidor)/modelo.js") { enRaiz in fin(enRaiz ? "/" : RUTA_REPOSITORIO) }
+}
 
 /// ¿Responde un Servidor Enjambres en esa dirección (ip:puerto)?
 func consultarServidor(_ servidor: String, espera: TimeInterval = 1.5, _ fin: @escaping (Bool) -> Void) {
@@ -158,5 +174,5 @@ class DelegadoWeb: NSObject, WKUIDelegate {
 func mantenerDespierto() -> NSObjectProtocol {
     return ProcessInfo.processInfo.beginActivity(
         options: [.userInitiated, .idleDisplaySleepDisabled, .latencyCritical],
-        reason: "Enjambres en concierto")
+        reason: "Emergencia de fase en concierto")
 }

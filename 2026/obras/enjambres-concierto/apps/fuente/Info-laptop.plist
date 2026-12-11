@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>es</string>
-	<key>CFBundleExecutable</key><string>Enjambres</string>
+	<key>CFBundleExecutable</key><string>Emergencia</string>
 	<key>CFBundleIdentifier</key><string>cl.uc.oluc.enjambres</string>
-	<key>CFBundleName</key><string>Enjambres</string>
-	<key>CFBundleDisplayName</key><string>Enjambres</string>
+	<key>CFBundleName</key><string>Emergencia</string>
+	<key>CFBundleDisplayName</key><string>Emergencia</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>1.0</string>
 	<key>CFBundleVersion</key><string>1</string>
@@ -21,6 +21,6 @@
 		<key>NSAllowsArbitraryLoads</key><true/>
 		<key>NSAllowsLocalNetworking</key><true/>
 	</dict>
-	<key>NSLocalNetworkUsageDescription</key><string>Enjambres se conecta a la laptop del director en la red de la Orquesta de Laptops UC.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>Emergencia se conecta a la laptop del director en la red de la Orquesta de Laptops UC.</string>
 </dict>
 </plist>

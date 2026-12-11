@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Compila "Enjambres.app" (cada laptop) y "Enjambres Director.app" en esta carpeta. Doble clic.
+# Compila "Emergencia.app" (cada laptop) y "Emergencia Director.app" en esta carpeta. Doble clic.
 # Necesita las herramientas de línea de comandos de Apple (xcode-select --install).
 DIR=${0:A:h}
 cd "$DIR" || exit 1
@@ -20,8 +20,9 @@ compilar() {   # nombre de la app, ejecutable, Info.plist, fuentes…
     mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
     cp $TMP/$EXE "$APP/Contents/MacOS/$EXE"
     cp "fuente/$PLIST" "$APP/Contents/Info.plist"
-    ICONO="$DIR/../../enjambres/Servidor Enjambres.app/Contents/Resources/icono.icns"
-    [[ -f "$ICONO" ]] && cp "$ICONO" "$APP/Contents/Resources/icono.icns"
+    for ICONO in "$DIR/../../enjambres/Servidor Enjambres.app/Contents/Resources/icono.icns" "$DIR/../../../obras/enjambres/Servidor Enjambres.app/Contents/Resources/icono.icns"; do
+      [[ -f "$ICONO" ]] && cp "$ICONO" "$APP/Contents/Resources/icono.icns" && break
+    done
     codesign --force --sign - "$APP" && echo "LISTO: $APP"
     lipo -info "$APP/Contents/MacOS/$EXE"
   else
@@ -39,8 +40,8 @@ compilar() {   # nombre de la app, ejecutable, Info.plist, fuentes…
     exit 1
   fi
   xcrun swiftc --version 2>&1 | head -2
-  compilar "Enjambres" Enjambres Info-laptop.plist fuente/Comun.swift fuente/Laptop.swift
-  compilar "Enjambres Director" EnjambresDirector Info-director.plist fuente/Comun.swift fuente/Director.swift fuente/Gametrak.swift
+  compilar "Emergencia" Emergencia Info-laptop.plist fuente/Comun.swift fuente/Laptop.swift
+  compilar "Emergencia Director" EmergenciaDirector Info-director.plist fuente/Comun.swift fuente/Director.swift fuente/Gametrak.swift
   echo "== fin"
 } 2>&1 | tee "$LOG"
 

@@ -2,8 +2,9 @@
 // Orquesta de Laptops UC (OLUC) · IEE2003
 //
 // Una sola app para la laptop del director:
-//  1. levanta el Servidor Enjambres (el mismo de la versión 1, que sirve el
-//     repositorio y hace de central WebSocket) en el puerto 8080;
+//  1. levanta el servidor (central WebSocket y páginas) en el puerto 8080. La carpeta
+//     de la obra se basta sola: las páginas están junto a esta app y el servidor en
+//     servidor/servidor-enjambres. Si no es así, usa el repositorio como antes;
 //  2. abre la maestra de la versión de concierto en su ventana;
 //  3. lee el Gametrak y le pasa los ejes a la maestra, 60 veces por segundo;
 //  4. guarda la partitura (partitura.js) cuando la maestra lo pide;
@@ -31,7 +32,8 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
     var web: WKWebView!
     var cartel: NSTextField!
     var proceso: Process?
-    var carpetaAnio: URL?
+    var carpetaObra: URL?            // donde están maestra.html, partitura.js…
+    var rutaWeb = RUTA_REPOSITORIO   // dónde la sirve el servidor: "/" si la carpeta se basta sola
     var proyeccion: NSWindow?
     var webProy: WKWebView?
     var actividad: NSObjectProtocol?
@@ -41,11 +43,11 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
     let gametrak = LectorGametrak()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.mainMenu = armarMenu(nombre: "Enjambres Director", propios: [], ventana: [
+        NSApp.mainMenu = armarMenu(nombre: "Emergencia Director", propios: [], ventana: [
             itemMenu("Proyección", #selector(alternarProyeccion(_:)), "p", self),
             itemMenu("Recargar la maestra", #selector(recargar(_:)), "r", self),
         ])
-        ventana = nuevaVentana(titulo: "Enjambres · director", ancho: 1500, alto: 950)
+        ventana = nuevaVentana(titulo: "Emergencia de fase · director", ancho: 1500, alto: 950)
         ventana.delegate = self
         if let p = NSScreen.main { ventana.setFrame(p.visibleFrame, display: false) }
         let cont = ventana.contentView!
@@ -56,7 +58,7 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
         web.isHidden = true
         cont.addSubview(web)
         cartel = nuevoCartel(en: cont)
-        cartel.stringValue = "ENJAMBRES · DIRECTOR\n\nAbriendo el servidor…"
+        cartel.stringValue = "EMERGENCIA DE FASE · DIRECTOR\n\nAbriendo el servidor…"
         ventana.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         actividad = mantenerDespierto()
@@ -72,7 +74,7 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { return false }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if !cargada { return .terminateNow }
-        return preguntar("¿Salir de Enjambres Director?", "Se apaga el servidor y todas las laptops quedan en silencio.",
+        return preguntar("¿Salir de Emergencia Director?", "Se apaga el servidor y todas las laptops quedan en silencio.",
                          si: "Salir", no: "Seguir") ? .terminateNow : .terminateCancel
     }
     func applicationWillTerminate(_ notification: Notification) {
@@ -87,7 +89,7 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
     }
 
     func avisar(_ texto: String) {
-        cartel.stringValue = "ENJAMBRES · DIRECTOR\n\n" + texto
+        cartel.stringValue = "EMERGENCIA DE FASE · DIRECTOR\n\n" + texto
         cartel.isHidden = false
         web.isHidden = true
     }
@@ -118,20 +120,57 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
         return nil
     }
 
+    /// La carpeta de la obra junto a la app: la que tiene maestra.html y modelo.js (hacia arriba desde la app).
+    func buscarObra() -> URL? {
+        let fm = FileManager.default
+        var d = Bundle.main.bundleURL.resolvingSymlinksInPath().deletingLastPathComponent()
+        for _ in 0..<6 {
+            if fm.fileExists(atPath: d.appendingPathComponent("maestra.html").path) && fm.fileExists(atPath: d.appendingPathComponent("modelo.js").path) { return d }
+            let p = d.deletingLastPathComponent()
+            if p.path == d.path { break }
+            d = p
+        }
+        return nil
+    }
+
     func arrancar() {
+        /* 1) la carpeta se basta sola: páginas junto a la app y su propio servidor */
+        if let obra = buscarObra() {
+            let bin = obra.appendingPathComponent("servidor/servidor-enjambres")
+            if FileManager.default.isExecutableFile(atPath: bin.path) {
+                carpetaObra = obra
+                rutaWeb = "/"
+                partir(bin)
+                return
+            }
+        }
+        /* 2) como antes: la obra dentro del repositorio, con el Servidor Enjambres de la versión 1 */
         guard let anio = buscarAnio() else {
-            avisar("No encuentro la obra (obras/enjambres-concierto) ni junto a esta app ni en ~/Development/OrquestaLaptopsUC.github.io.")
+            avisar("No encuentro la obra: ni la carpeta con maestra.html y servidor/ junto a esta app, ni obras/enjambres-concierto en el repositorio.")
             return
         }
-        carpetaAnio = anio
+        carpetaObra = anio.appendingPathComponent("obras/enjambres-concierto")
+        rutaWeb = RUTA_REPOSITORIO
+        partir(anio.appendingPathComponent("obras/enjambres/Servidor Enjambres.app/Contents/MacOS/servidor-enjambres"))
+    }
+
+    func partir(_ bin: URL) {
         consultarServidor("127.0.0.1:\(PUERTO)", espera: 0.8) { [weak self] ya in
             guard let yo = self else { return }
-            if ya { yo.abrirMaestra() } else { yo.lanzarServidor(anio) }
+            if ya { yo.comprobarYAbrir() } else { yo.lanzarServidor(bin) }
         }
     }
 
-    func lanzarServidor(_ anio: URL) {
-        let bin = anio.appendingPathComponent("obras/enjambres/Servidor Enjambres.app/Contents/MacOS/servidor-enjambres")
+    /// Ya había un servidor en el puerto: ¿sirve esta misma carpeta?
+    func comprobarYAbrir() {
+        existe("http://127.0.0.1:\(PUERTO)\(rutaWeb)maestra.html") { [weak self] ok in
+            guard let yo = self else { return }
+            if ok { yo.abrirMaestra(); return }
+            yo.avisar("En el puerto \(PUERTO) ya hay otro servidor de la obra abierto, y no sirve esta carpeta.\n\nCiérralo (Monitor de Actividad → servidor-enjambres → Salir, o reinicia el computador) y vuelve a abrir Emergencia Director.")
+        }
+    }
+
+    func lanzarServidor(_ bin: URL) {
         guard FileManager.default.isExecutableFile(atPath: bin.path) else {
             avisar("Falta el servidor: \(bin.path)")
             return
@@ -155,7 +194,7 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
             if ok { yo.abrirMaestra(); return }
             let vivo = yo.proceso?.isRunning ?? false
             if quedan <= 0 || !vivo {
-                yo.avisar("El servidor no partió. Lo más probable: el puerto \(PUERTO) está ocupado por otra app (¿Servidor In C abierto?). Ciérrala y vuelve a abrir Enjambres Director.")
+                yo.avisar("El servidor no partió. Lo más probable: el puerto \(PUERTO) está ocupado por otra app (¿Servidor In C abierto?). Ciérrala y vuelve a abrir Emergencia Director.")
                 return
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { MainActor.assumeIsolated { yo.esperarServidor(quedan - 1) } }
@@ -163,7 +202,7 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
     }
 
     func abrirMaestra() {
-        guard let url = URL(string: "http://localhost:\(PUERTO)\(RUTA_OBRA)maestra.html") else { return }
+        guard let url = URL(string: "http://localhost:\(PUERTO)\(rutaWeb)maestra.html") else { return }
         web.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10))
     }
     @objc func recargar(_ s: Any?) {
@@ -218,15 +257,14 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
     }
 
     func guardarPartitura(_ json: String) {
-        guard let anio = carpetaAnio, (try? JSONSerialization.jsonObject(with: Data(json.utf8))) != nil else {
+        guard let carpeta = carpetaObra, (try? JSONSerialization.jsonObject(with: Data(json.utf8))) != nil else {
             responder(false, "partitura inválida")
             return
         }
-        let carpeta = anio.appendingPathComponent("obras/enjambres-concierto")
         let ruta = carpeta.appendingPathComponent("partitura.js")
         let anterior = carpeta.appendingPathComponent("partitura.anterior.js")
-        let texto = "/* Partitura de Enjambres, versión de concierto: mensajes y ETAPAS (ver simulador.js).\n" +
-            "   La escribe la app Enjambres Director al apretar \"guardar\" en la maestra; se puede editar a mano con cuidado. */\n" +
+        let texto = "/* Partitura de Emergencia de fase: mensajes y ETAPAS (ver simulador.js).\n" +
+            "   La escribe la app Emergencia Director al apretar \"guardar\" en la maestra; se puede editar a mano con cuidado. */\n" +
             "window.ENJAMBRES_PARTITURA = " + json + ";\n"
         do {
             if FileManager.default.fileExists(atPath: ruta.path) {        // la que había queda como partitura.anterior.js
@@ -234,7 +272,7 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
                 try? FileManager.default.copyItem(at: ruta, to: anterior)
             }
             try texto.write(to: ruta, atomically: true, encoding: .utf8)
-            responder(true, "obras/enjambres-concierto/partitura.js")
+            responder(true, carpeta.lastPathComponent + "/partitura.js")
         } catch {
             responder(false, error.localizedDescription)
         }
@@ -252,10 +290,10 @@ final class DelegadoDirector: DelegadoWeb, NSApplicationDelegate, NSWindowDelega
             v.close()
             return
         }
-        guard cargada, let url = URL(string: "http://localhost:\(PUERTO)\(RUTA_OBRA)proyeccion.html?limpia=1") else { return }
+        guard cargada, let url = URL(string: "http://localhost:\(PUERTO)\(rutaWeb)proyeccion.html?limpia=1") else { return }
         let propia = ventana.screen
         let otra = NSScreen.screens.first { $0 != propia }
-        let v = nuevaVentana(titulo: "Enjambres · proyección", ancho: 1280, alto: 720)
+        let v = nuevaVentana(titulo: "Emergencia de fase · proyección", ancho: 1280, alto: 720)
         v.delegate = self
         let w = nuevaWeb(manejador: nil)
         w.frame = v.contentView!.bounds
