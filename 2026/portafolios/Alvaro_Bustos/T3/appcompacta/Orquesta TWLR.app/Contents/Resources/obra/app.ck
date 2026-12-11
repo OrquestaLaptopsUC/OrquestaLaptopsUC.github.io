@@ -46,7 +46,12 @@
 "muestras/cello/" => string MUESTRAS_CELLO;
 "partituras/white_musicbox.txt" => string PARTITURA_MUSICBOX;   // White: caja musical (notas de Álvaro)
 "muestras/musicbox/" => string MUESTRAS_MUSICBOX;   // DSoundFont V4 "Music Box" (licencia CC0)
-154.0 => float LARGO_WHITE;        // s que dura White: se corta en 2:34,0 (medido) y Red entra de golpe ahí mismo (Álvaro, 2026-12-09: "0 segundos"; antes 155)
+155.0 => float LARGO_WHITE;        // s en que ENTRA RED (2:35,0). Álvaro, 2026-12-10: White se corta en 2:34,0 (medido) y hay
+                                   // 1 s de silencio antes de Red (en la grabación Red entra ~3,6 s después del corte).
+                                   // (2026-12-09 había pedido "0 segundos": Red entraba en 2:34 justo con el corte)
+154.0 => float CORTE_WHITE;        // s en que se corta White: desde aquí hasta LARGO_WHITE no suena nada (el instrumento de White se calla)
+8.0 => float PREVIA_RED;           // s antes de Red en que la pantalla pasa a Red si el de White ya terminó (ver pasarARedCon)
+15.0 => float AVISO_RED;           // s antes de Red en que aparece "Prepárate" (ver avisoPreparate)
 500 => int MAX_GRUPOS;            // bloques como máximo por partitura
 int bloqueVisible[MAX_GRUPOS];     // para esconder cada bloque una sola vez (y no tocar los que no se ven)
 int comboVisible[MAX_GRUPOS];
@@ -62,6 +67,10 @@ int comboVisible[MAX_GRUPOS];
 
 "" => string miIp;
 if (me.args() > 0) me.arg(0) => miIp;
+// los argumentos, guardados al partir: dentro de un proceso lanzado con spork, me.arg() no los ve
+string ARGV[0];
+for (0 => int i; i < me.args(); i++) ARGV << me.arg(i);
+"" => string sufijoNombre;          // (prueba_invitado con varios clientes en un mismo computador: "Laptop 9-c3")
 if (miIp == "") "(desconocida: abre la app con tocar.bat o tocar.command)" => miIp;
 
 ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"] @=> string NOMBRES_NOTA[];
@@ -89,6 +98,8 @@ time busHasta[NBUS];
 // órgano 0,57, violín 0,73, cello 0,80, synth 0,68, caja 0,41, zumbido 0,46, Synth 1 0,31, violín W 0,15 (bien).
 // Al tocar, esos cuatro se bajan para que su pico quede en 0,8. En "Escuchar ejemplo" van a 1 (la mezcla aprobada no cambia).
 float GANANCIA_TOCAR[NBUS];
+0 => int modoDemo;
+0 => int planoSimulado;            // (prueba_voz) la prueba mueve el "mouse" del plano: no se lee el mouse real                 // (demo_transicion) todos los buses a 1: la mezcla del ejemplo, como si tocara todo el grupo
 for (0 => int b; b < NBUS; b++) 1.0 => GANANCIA_TOCAR[b];
 0.8 / 1.85 => GANANCIA_TOCAR[B_PIANO];
 0.8 / 1.69 => GANANCIA_TOCAR[B_GUIT5150]; 0.8 / 1.69 => GANANCIA_TOCAR[B_GUITARRA];
@@ -295,6 +306,10 @@ for (0 => int k; k < MAX_GRUPOS; k++)
 
 GText textoCentro --> raizOrgano;
 textoCentro.size(1.0);
+// cartel "Prepárate" (avisoPreparate): siempre en la escena, escondido con escala 0 cuando no hace falta
+GText avisoTitulo --> GG.scene(); avisoTitulo.color(@(1.0, 0.68, 0.25)); avisoTitulo.sca(@(0, 0, 0));
+GText avisoLinea --> GG.scene();  avisoLinea.color(@(1, 1, 1));         avisoLinea.sca(@(0, 0, 0));
+"" => string avisoTituloAct; "" => string avisoLineaAct; 0 => int avisoVisible;
 textoCentro.pos(@(0, 1.5, 0.5));
 textoCentro.color(@(1, 1, 1));
 
@@ -480,7 +495,7 @@ fun string nombreLaptop()
 {
     miIp.rfind(".") => int p;
     if (p < 0 || miIp.charAt(0) == '(') return "Laptop";
-    return "Laptop " + miIp.substring(p + 1);
+    return "Laptop " + miIp.substring(p + 1) + sufijoNombre;
 }
 UI_Bool guia(false);
 UI_Int velocidad(2);               // 0 = 50%, 1 = 75%, 2 = 100%
@@ -531,7 +546,7 @@ fun void ponerObra(float T)
     if (!reproduciendo) return;
     T => float tc;
     if (seccionActual == 2) T - LARGO_WHITE => tc;
-    if (tc < -CUENTA_SEG) return;               // (el anfitrión volvió a White: lo arregla "empezar")
+    if (tc < -CUENTA_SEG - PREVIA_RED - 1.0) return;   // (el anfitrión volvió a White: lo arregla "empezar")
     now - ((tc + CUENTA_SEG - desde) / factorVel())::second => tInicio;
     marcarReloj();
     // si el reloj saltó hacia adelante (unirse tarde, seguir al anfitrión), los bloques que ya pasaron no cuentan
@@ -649,6 +664,7 @@ fun void irA(int p)
 fun void irSeccion1()
 {
     1 => seccionActual;
+    calcularPrimerasRed();
     if (instSeccion1.val() == 0) { elegirInstrumento(6); irA(2); }
     else if (instSeccion1.val() == 1)
     {
@@ -672,18 +688,37 @@ fun void irSeccion1()
 }
 fun void irSeccion2()
 {
+    calcularPrimerasRed();
     2 => seccionActual;
     elegirInstrumento(instDeRed(instSeccion2.val()));
     irA(instActual == 8 && SYNTH_LIBRE ? 6 : 2);
 }
+// SILENCIO ANTES DE RED (2026-12-10, Álvaro): entre CORTE_WHITE (2:34) y LARGO_WHITE (2:35) el instrumento de White no suena,
+// aunque la persona siga apretando o moviendo el mouse. Se llama en cada cuadro de ese segundo.
+fun void callarWhite()
+{
+    soltarLibres();
+    if (pantalla == 4) planoTodoOff();
+    inst.todoOff();
+    zumbido.intensidad(0); 0 => intensidadUI.val;
+}
 // cambia a Red sin detener la canción (todos los computadores lo hacen en el mismo segundo)
-fun void pasarARed()
+fun void pasarARed() { pasarARedCon(Math.max(0.0, tiempoCancion() - LARGO_WHITE)); }
+// PREPARARSE PARA RED (2026-12-10, Álvaro: "Red empieza de golpe; que la gente vea que viene, 'prepárate', y sepa qué tecla
+// tocar"). Si el instrumento de White ya no tiene nada que tocar (la caja termina en 2:06; "Ninguno" no toca), la pantalla
+// pasa a Red PREVIA_RED s antes: se ven caer los bloques de Red con cuenta regresiva y el primero llega a la línea justo
+// cuando Red entra. tRed = segundo de Red en que queda (negativo = faltan esos segundos). El reloj de la obra no cambia.
+fun void pasarARedCon(float tRed)
 {
     generacion++;
     soltarLibres();
     inst.todoOff();
     zumbido.intensidad(0); 0 => intensidadUI.val;
     2 => seccionActual;
+    // primero el reloj de Red y después el juego: elegirInstrumento marca como "ya pasados" los bloques anteriores al
+    // reloj actual; con el reloj de White (154 s) marcaba los primeros 2,5 min de Red (2026-12-10, se vio en la demo)
+    0.0 => desde;
+    now - ((CUENTA_SEG + tRed) / factorVel())::second => tInicio;
     elegirInstrumento(instDeRed(instSeccion2.val()));     // partitura y juego de Red
     (instActual == 8 && SYNTH_LIBRE ? 6 : 2) => int destino;   // el synth (si se toca libre) tiene su propia pantalla
     if (pantalla != destino)
@@ -695,11 +730,8 @@ fun void pasarARed()
         if (destino == 2) raizOrgano --> GG.scene(); else raizSynth --> GG.scene();
     }
     red.elegirInstrumento(NOMBRE_INST[instActual]);
-    // Red parte en su segundo 0; si el reloj ya iba pasado de LARGO_WHITE (p. ej. se corrigió con el del anfitrión),
-    // se respeta lo que lleva de más
-    Math.max(0.0, tiempoCancion() - LARGO_WHITE) => float exceso;
-    0.0 => desde;
-    now - ((CUENTA_SEG + exceso) / factorVel())::second => tInicio;
+    // (Red parte en tRed: 0 = justo al empezar; si el reloj ya iba pasado de LARGO_WHITE se respeta lo que lleva de más;
+    // negativo = la pantalla pasó antes y la cuenta regresiva muestra cuánto falta)
     1 => reproduciendo;
     marcarReloj();
 }
@@ -734,6 +766,16 @@ fun string busesConectados()
     for (0 => int b; b < NBUS; b++) if (busConectado[b]) { n++; r + " " + b => r; }
     return n + " (" + r + " )";
 }
+// ¿estamos en el segundo de silencio entre el corte de White (CORTE_WHITE) y la entrada de Red (LARGO_WHITE)?
+// Tocando (también en sala) y en "Escuchar ejemplo". En ese segundo los buses de White quedan en 0.
+fun int silencioAntesDeRed()
+{
+    if (pantalla == 5) { ejemplo.tiempo() => float te; return ejemplo.sonando && te >= CORTE_WHITE && te < LARGO_WHITE; }
+    if (!reproduciendo || seccionActual != 1 || pantalla < 2) return 0;
+    tiempoCancion() => float t;
+    return t >= CORTE_WHITE && t < LARGO_WHITE;
+}
+fun int esBusWhite(int b) { return b == B_CAJA || b == B_VIOLIN_W || b == B_ORGSINT || b == B_ZUMBIDO; }
 // se llama en cada cuadro. Tocando: el instrumento de White y el de Red (el paso a Red no corta nada);
 // "Escuchar ejemplo": todos; en el resto, el instrumento elegido (por si hay un teclado MIDI).
 // Un bus que ya no se usa se desconecta 2 s después (deja terminar las colas y las salas).
@@ -742,11 +784,13 @@ fun void actualizarBuses()
     int quiero[NBUS];
     busDeInst(instActual) => int b1; busWhite() => int bw; busDeInst(instDeRed(instSeccion2.val())) => int br;
     if (b1 >= 0) 1 => quiero[b1];
-    if (pantalla == 5) for (0 => int b; b < NBUS; b++) 1 => quiero[b];
+    if (pantalla == 5 || modoDemo) for (0 => int b; b < NBUS; b++) 1 => quiero[b];
     else if (pantalla >= 2) { if (bw >= 0) 1 => quiero[bw]; if (br >= 0) 1 => quiero[br]; }
+    silencioAntesDeRed() => int callar;
     for (0 => int b; b < NBUS; b++)
     {
-        (pantalla == 5 ? 1.0 : GANANCIA_TOCAR[b]) => float g;
+        (pantalla == 5 || modoDemo ? 1.0 : GANANCIA_TOCAR[b]) => float g;
+        if (callar && esBusWhite(b)) 0.0 => g;   // corte de 2:34: se apaga de golpe, también la cola del eco y la sala
         if (Math.fabs(bus[b].gain() - g) > 0.0001) g => bus[b].gain;
         if (quiero[b])
         {
@@ -756,6 +800,61 @@ fun void actualizarBuses()
         else if (busConectado[b] && now > busHasta[b]) { bus[b] =< mezcla; 0 => busConectado[b]; }
     }
 }
+// ¿el instrumento de White todavía tiene bloques por tocar o sonando? (si no, la pantalla puede pasar antes a Red)
+fun int quedanBloques(float t)
+{
+    for (0 => int k; k < nGrupos; k++) if (juego.gFin[k] + 1.0 > t) return 1;
+    return 0;
+}
+// las primeras teclas del instrumento de Red (se calculan al apretar Tocar, para el aviso)
+"" => string primerasRed;
+fun Partitura partDeInst(int k)
+{
+    if (k == 0) return partOrgano;
+    if (k == 1) return partViolin;
+    if (k == 2) return partPiano;
+    if (k == 3) return partCello;
+    if (k == 4) return partGuitarra;
+    if (k == 5) return bateriaOrig.cargado ? partBateriaTramos : partBateria;
+    if (k == 8) return partSynth;
+    if (k == 10) return partBajo;
+    return partNada;
+}
+fun void calcularPrimerasRed()
+{
+    instDeRed(instSeccion2.val()) => int k;
+    Juego jr; LEGATO_INST[k] => jr.unirLegato; jr.armar(partDeInst(k), filasTeclas.val() + 1);
+    "" => primerasRed;
+    if (jr.grupos() == 0) { "no tocas en Red" => primerasRed; return; }
+    for (0 => int g; g < Math.min(3, jr.grupos()) $ int; g++)
+        primerasRed + (g > 0 ? "   ·   " : "") + jr.teclas(g) + " (" + nombreNota(jr.gNota[g]) + ", en " + reloj(jr.gIni[g]) + ")" => primerasRed;
+}
+// cartel arriba al centro en los últimos AVISO_RED s de White (y mientras cuenta antes de Red)
+fun void avisoPreparate()
+{
+    if (!reproduciendo || pantalla < 2 || pantalla == 5) { esconderAviso(); return; }
+    tiempoCancion() => float t;
+    "" => string titulo; "" => string linea2;
+    if (seccionActual == 1 && LARGO_WHITE - t <= AVISO_RED && LARGO_WHITE - t > 0)
+    {
+        "PREPÁRATE  ·  Red entra en " + (Math.ceil(LARGO_WHITE - t) $ int) + " s" => titulo;
+        NOMBRE_INST_RED[instSeccion2.val()] + ":  " + primerasRed => linea2;
+    }
+    else if (seccionActual == 2 && t < 0)
+    {
+        "¡RED EN " + (Math.ceil(-t) $ int) + "!" => titulo;
+        NOMBRE_INST_RED[instSeccion2.val()] + ":  " + primerasRed => linea2;
+    }
+    else if (seccionActual == 2 && t < 2.5) { "¡RED!" => titulo; }
+    if (titulo == "") { esconderAviso(); return; }
+    if (titulo != avisoTituloAct) { titulo => avisoTituloAct; avisoTitulo.text(titulo); }
+    if (linea2 != avisoLineaAct) { linea2 => avisoLineaAct; avisoLinea.text(linea2); }
+    Math.min(0.42, anchoIzq / 26.0) => float tam;
+    avisoTitulo.size(tam); avisoLinea.size(tam * 0.5);
+    avisoTitulo.pos(@(0, 3.9, 1.0)); avisoLinea.pos(@(0, 3.9 - tam * 1.1, 1.0));
+    if (!avisoVisible) { avisoTitulo.sca(@(1, 1, 1)); avisoLinea.sca(@(1, 1, 1)); 1 => avisoVisible; }
+}
+fun void esconderAviso() { if (avisoVisible) { avisoTitulo.sca(@(0, 0, 0)); avisoLinea.sca(@(0, 0, 0)); 0 => avisoVisible; } }
 fun float largoSeccion() { return seccionActual == 1 ? LARGO_WHITE : (instActual == NINGUNO ? partOrgano.largo : part.largo); }
 fun string nombreSeccion() { return seccionActual == 1 ? "White" : "Red"; }
 
@@ -1484,7 +1583,7 @@ fun void actualizarViolin()
     zonaW * k => float anchoZ;
     -anchoZ / 2 + PLANO_MARGEN_X => float pIzq;
     anchoZ / 2 - PLANO_MARGEN_X => float pDer;
-    if (m.x >= 0 && m.x <= zonaW && m.y >= 0 && m.y <= altoVentana && !arrastrandoBorde && zonaW > 10)
+    if (!planoSimulado && m.x >= 0 && m.x <= zonaW && m.y >= 0 && m.y <= altoVentana && !arrastrandoBorde && zonaW > 10)
     {
         (m.x / zonaW - 0.5) * anchoZ => float sx;               // posición del mouse en la escena
         (0.5 - m.y / altoVentana) * 10.0 => float sy;
@@ -1733,6 +1832,7 @@ fun void actualizarOrgano()
         else if (t < partOrgano.largo) centroTexto("No tocas en Red\n" + reloj(t) + " / " + reloj(partOrgano.largo));
         else centroTexto("Fin");
     }
+    else if (seccionActual == 1 && LARGO_WHITE - t <= AVISO_RED) centroTexto("");   // (lo dice el cartel "Prepárate")
     else if (seccionActual == 1 && t > part.largo + 1)
     {
         centroTam(Math.min(0.5, anchoIzq / 36.0));
@@ -1937,6 +2037,221 @@ fun void pruebaElegir()
     GWindow.close();
 }
 if (me.args() > 1 && me.arg(1) == "prueba_elegir") spork ~ pruebaElegir();
+// DEMO DE LA TRANSICIÓN (2026-12-10, pedido de Álvaro: "ver cómo sería alguien tocando, 20 s antes de Red y 20 s después,
+// con todo el grupo sonando"): chuck app.ck:IP:demo_transicion[:W[:R]]   (W = instrumento de White, R = de Red; por
+// defecto caja musical y guitarra). Esta persona toca con la guía; el resto del grupo lo toca "Escuchar ejemplo" (sin las
+// partes de esta persona). Graba el audio en pruebas/demo_transicion.wav e imprime "DEMO empieza" con la hora, para
+// juntarlo con una grabación de la pantalla.
+fun void demoTransicion()
+{
+    0 => int w; 4 => int r;
+    if (ARGV.size() > 2) Std.atoi(ARGV[2]) => w;
+    if (ARGV.size() > 3) Std.atoi(ARGV[3]) => r;
+    1::second => now;
+    GWindow.windowed(1280, 720);
+    1 => modoDemo;
+    w => instSeccion1.val; r => instSeccion2.val; 1 => guia.val; 0 => desdeOrgano.val;
+    // las partes de esta persona no las toca el ejemplo (las toca el juego)
+    for (0 => int k; k < ejemplo.inst.size(); k++)
+    {
+        if (w == 0 && ejemplo.inst[k] == musicbox) nada @=> ejemplo.inst[k];
+        busDeInst(instDeRed(r)) => int bR;
+        if ((r == 0 && ejemplo.inst[k] == organo) || (r == 2 && ejemplo.inst[k] == piano) || (r == 3 && ejemplo.inst[k] == cello)
+            || (r == 4 && ejemplo.inst[k] == guitarra5150) || (r == 5 && ejemplo.inst[k] == bateriaOrig) || (r == 1 && ejemplo.inst[k] == violinRed)
+            || (r == 6 && ejemplo.inst[k] == synthVib) || (r == 7 && ejemplo.inst[k] == bajo)) nada @=> ejemplo.inst[k];
+    }
+    irSeccion1(); 3::second => now;           // (que la ventana termine de acomodarse)
+    LARGO_WHITE - 20.0 => float desdeObra;
+    dac => WvOut2 grab => blackhole; me.dir() + "pruebas/demo_transicion.wav" => grab.wavFilename;
+    <<< "DEMO empieza", Std.ftoa(Machine.timeOfDay(), 3) >>>;
+    empezarLocal(); ponerObra(desdeObra);
+    ejemplo.tocar(desdeObra);
+    for (0 => int i; i < 40; i++) { 1::second => now; if (i % 5 == 4) <<< "DEMO obra", obraActual(), "sección", seccionActual, "pantalla", pantalla, "aciertos", aciertos, NOMBRE_INST[instActual] >>>; }
+    <<< "DEMO termina", Std.ftoa(Machine.timeOfDay(), 3) >>>;
+    grab.closeFile(); ejemplo.detener(); detenerLocal();
+    1::second => now; GWindow.close();
+}
+if (me.args() > 1 && me.arg(1) == "demo_transicion") spork ~ demoTransicion();
+// PRUEBA DE ESCUCHA VOZ POR VOZ (2026-12-10, Álvaro: "prueba todas las voces una por una en mi laptop, que no se corte,
+// tropiece, pegue ni sature; si se rompe te interrumpo y necesito que sepas en qué punto"):
+//   chuck --bufsize:512 app.ck:IP:prueba_voz:NOMBRE[:DESDE]
+//   NOMBRE = caja | zumbido | synth1 | violinw  (White)  o  organo | violin | piano | cello | guitarra | bateria | synth | bajo (Red)
+// Toca esa voz sola, como en un laptop de la sala (mismo volumen), por el camino real de la app: los de bloques con la guía
+// (aprieta todo a tiempo), el zumbido siguiendo su curva, Synth 1 y el violín de White con sus teclas y el plano.
+// Graba pruebas/voz_NOMBRE.wav e imprime cada segundo "VOZ ... obra m:ss ... hora EPOCH" (para saber dónde iba).
+fun void pruebaVoz()
+{
+    // prueba_voz:BLANCA:ROJA[:DESDE]  (pares White + Red, de corrido como en la presentación; "-" = ninguno)
+    // prueba_voz:ROJA[:DESDE]         (solo esa voz de Red)
+    ["caja", "violinw", "zumbido", "synth1"] @=> string WHITE[];        // índices de NOMBRE_SECCION1
+    ["organo", "violin", "piano", "cello", "guitarra", "bateria", "synth", "bajo"] @=> string RED[];
+    (ARGV.size() > 2 ? ARGV[2] : "") => string a; (ARGV.size() > 3 ? ARGV[3] : "") => string b;
+    -1 => int w; -1 => int r; 0.0 => float d;
+    for (0 => int i; i < WHITE.size(); i++) if (WHITE[i] == a) i => w;
+    for (0 => int i; i < RED.size(); i++) { if (RED[i] == a) i => r; if (RED[i] == b) i => r; }
+    if (w < 0 && r >= 0 && ARGV.size() > 3) Std.atof(ARGV[3]) => d;
+    if (w >= 0 && ARGV.size() > 4) Std.atof(ARGV[4]) => d;
+    a + (b != "" && w >= 0 ? "+" + b : "") => string nombre;
+    1::second => now;
+    1 => guia.val; 0 => desdeOrgano.val;
+    (r >= 0 ? r : 8) => instSeccion2.val;                               // 8 = Ninguno
+    0.0 => float fin;
+    if (w >= 0) { (w == 3 ? 3 : w) => instSeccion1.val; irSeccion1(); }
+    else if (r >= 0) irSeccion2();
+    else { <<< "VOZ no conozco", a, b >>>; GWindow.close(); return; }
+    500::ms => now;
+    // dónde termina (segundo de la obra): White + Red, o solo Red
+    calcularPrimerasRed();
+    (r >= 0 ? partDeInst(instDeRed(r)).largo : 0.0) => float largoRed;
+    (r >= 0 ? LARGO_WHITE + largoRed + 1.5 : LARGO_WHITE + 1.0) => fin;
+    dac => WvOut2 grab => blackhole; me.dir() + "pruebas/voz_" + nombre + ".wav" => grab.wavFilename;
+    empezarLocal(); now - ((CUENTA_SEG + d) / factorVel())::second => tInicio; marcarReloj();
+    <<< "VOZ empieza", nombre, "desde", d, "hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+    if (w == 2) spork ~ vozZumbido();
+    if (w == 1 || w == 3) spork ~ vozPlano();
+    while (reproduciendo && obraActual() < fin)
+    {
+        1::second => now;
+        <<< "VOZ", nombre, "obra", reloj(obraActual()), "(" + Std.ftoa(obraActual(), 1) + ")", nombreSeccion(), NOMBRE_INST[instActual], "aciertos", aciertos, "perdidos", perdidos, "hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+    }
+    <<< "VOZ termina", nombre, "aciertos", aciertos, "perdidos", perdidos, "hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+    grab.closeFile(); detenerLocal(); zumbido.intensidad(0); planoTodoOff(); 800::ms => now; GWindow.close();
+}
+// el zumbido como lo tocaría alguien perfecto: su curva (la misma de "Escuchar ejemplo"), por la pantalla de tocar
+fun void vozZumbido()
+{
+    while (reproduciendo && seccionActual == 1)
+    {
+        tiempoCancion() => float t;
+        t => curvasWhite.zumbido.ahora;
+        curvasWhite.zumbido.aplicar(curvasWhite.zumbido.en(t));
+        intensidadZumbido() => intensidadUI.val;
+        10::ms => now;
+    }
+}
+fun float intensidadZumbido() { return zumbido.actual; }
+// (prueba_invitado) espera a que la canción parta y toca la curva del zumbido (0) o del Synth 1 (1)
+fun void cuandoParta(int cual)
+{
+    while (!reproduciendo) 20::ms => now;
+    if (cual == 0) vozZumbido(); else vozSol();
+}
+// Synth 1 como alguien perfecto: la curva del Sol de "Escuchar ejemplo", al volumen de tocar (volumenSynth1, 4 = +12 dB)
+fun void vozSol()
+{
+    1 => planoSimulado; 1.0 => intensidadViolinW; 0.0 => pitchFracViolinW;
+    while (reproduciendo && seccionActual == 1)
+    {
+        tiempoCancion() => float t;
+        t => curvasWhite.sol.ahora;
+        curvasWhite.sol.en(t) => float x;
+        curvasWhite.sol.aplicar(x);
+        if (x > 0.0005) orgSint.volumen(x * volumenSynth1.val());
+        10::ms => now;
+    }
+    curvasWhite.sol.apagar();
+}
+// Synth 1 / violín de White, como alguien que lo toca: aprieta la tecla 1, mueve el mouse a la derecha (crece), abajo (baja
+// al tono de abajo), vuelve arriba, a la izquierda (se apaga) y suelta; después lo mismo con la tecla 2
+fun void vozPlano()
+{
+    1 => planoSimulado;
+    0.0 => intensidadViolinW; 0.0 => pitchFracViolinW;
+    3::second => now;
+    for (0 => int k; k < 2; k++)
+    {
+        k => tocandoViolinW; k => ultimaTeclaViolinW; planoBend(0.0); planoOn(NOTAS_P[k]);
+        for (0 => int i; i <= 100; i++) { i / 100.0 => intensidadViolinW; 30::ms => now; }
+        3::second => now;
+        for (0 => int i; i <= 100; i++) { i / 100.0 => pitchFracViolinW; 30::ms => now; }
+        3::second => now;
+        for (100 => int i; i >= 0; i--) { i / 100.0 => pitchFracViolinW; 20::ms => now; }
+        for (100 => int i; i >= 0; i--) { i / 100.0 => intensidadViolinW; 20::ms => now; }
+        planoOff(NOTAS_P[k]); -1 => tocandoViolinW;
+        2::second => now;
+    }
+}
+if (me.args() > 1 && me.arg(1) == "prueba_voz") spork ~ pruebaVoz();
+// INVITADO DE PRUEBA EN UNA SALA DE VERDAD (2026-12-10: la torre de Álvaro crea la sala, este laptop entra solo por el
+// hotspot del celular): chuck --bufsize:512 app.ck:IP:prueba_invitado[:W[:R]]   (W, R = índices de White y Red)
+// Busca la sala, entra solo, elige, aprieta Tocar con la guía y espera que el anfitrión dé Empezar. Cada segundo anota
+// el segundo de la obra, la diferencia con el reloj del anfitrión y lo que tarda el Wi-Fi. Graba pruebas/invitado.wav.
+fun void pruebaInvitado()
+{
+    0 => int w; 0 => int r; -1 => int k;
+    if (ARGV.size() > 2) Std.atoi(ARGV[2]) => w;
+    if (ARGV.size() > 3) Std.atoi(ARGV[3]) => r;
+    // varios clientes en el mismo computador (prueba de carga): cada uno con su nombre y su puerto
+    if (ARGV.size() > 4) { Std.atoi(ARGV[4]) => k; if (k > 0) { "-c" + k => sufijoNombre; 47901 + k => red.PUERTO_INVITADO; } }
+    // volumen de esta copia (varias copias en un mismo parlante: bajarlas para que la suma no sature)
+    if (ARGV.size() > 5) Std.atof(ARGV[5]) => general.gain;
+    1::second => now;
+    now => time t0;
+    accionBuscar();
+    <<< "INV buscando sala...", red.estado >>>;
+    while ((pantalla == 0 || !red.conectado) && now - t0 < 60::second) 100::ms => now;
+    if (!red.conectado) { <<< "INV no encontré la sala en 60 s:", red.estado, "| salas:", red.salasIp.size() >>>; return; }
+    <<< "INV entré a la sala de", red.ipAnfitrion, "en", (now - t0) / second, "s ·", red.resumen() >>>;
+    w => instSeccion1.val; r => instSeccion2.val; 1 => guia.val;
+    accionTocar();
+    // los de White que no tienen bloques los toca "alguien perfecto": el zumbido y el Synth 1 siguen su curva
+    if (w == 2) spork ~ cuandoParta(0);
+    if (w == 3) spork ~ cuandoParta(1);
+    dac => WvOut2 grab => blackhole; me.dir() + "pruebas/invitado" + sufijoNombre + ".wav" => grab.wavFilename;
+    0 => int antes;
+    while (true)
+    {
+        1::second => now;
+        if (reproduciendo != antes)
+        {
+            <<< "INV", reproduciendo ? "EMPEZÓ (lo dio el anfitrión)" : "SE DETUVO (el anfitrión dio Detener)", "hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+            if (!reproduciendo) { grab.closeFile(); 2::second => now; GWindow.close(); }
+            reproduciendo => antes;
+        }
+        <<< "INV obra", reloj(obraActual()), "(" + Std.ftoa(obraActual(), 1) + ")", nombreSeccion(), NOMBRE_INST[instActual],
+            "| sala:", red.conectado ? "conectado" : "SIN CONEXIÓN", "| Wi-Fi", (red.latencia * 1000) $ int, "ms | diferencia con el anfitrión",
+            (Math.fabs(red.errorReloj) * 1000) $ int, "ms | aciertos", aciertos, "| hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+    }
+}
+if (me.args() > 1 && me.arg(1) == "prueba_invitado") spork ~ pruebaInvitado();
+// ANFITRIÓN DE PRUEBA EN UNA SALA DE VERDAD (2026-12-10; lo corre otra máquina, p. ej. la torre de Álvaro):
+//   chuck --bufsize:512 app.ck:IP:prueba_anfitrion[:W[:R[:ESPERA[:DESDE]]]]
+// Crea la sala, elige W/R (índices de White y Red), aprieta Tocar con la guía, espera a que entre al menos un invitado,
+// espera ESPERA s más (10) y da Empezar; si DESDE > 0, salta la obra a ese segundo (los invitados lo siguen solos).
+// Cada segundo anota el segundo de la obra y quiénes están en la sala. Graba pruebas/anfitrion.wav. Termina al final de Red.
+fun void pruebaAnfitrion()
+{
+    0 => int w; 0 => int r; 10.0 => float espera; 0.0 => float desde;
+    if (ARGV.size() > 2) Std.atoi(ARGV[2]) => w;
+    if (ARGV.size() > 3) Std.atoi(ARGV[3]) => r;
+    if (ARGV.size() > 4) Std.atof(ARGV[4]) => espera;
+    if (ARGV.size() > 5) Std.atof(ARGV[5]) => desde;
+    1::second => now;
+    accionCrearSala();
+    w => instSeccion1.val; r => instSeccion2.val; 1 => guia.val;
+    accionTocar();
+    <<< "ANF sala creada en", miIp, "· esperando invitados (", red.estado, ")" >>>;
+    while (red.cuantos() < 2) { 1::second => now; <<< "ANF esperando... en la sala:", red.cuantos(), "hora", Std.ftoa(Machine.timeOfDay(), 2) >>>; }
+    <<< "ANF entró:", red.resumen() >>>;
+    espera::second => now;
+    accionEmpezar();
+    <<< "ANF EMPEZAR dado, hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+    // la canción parte red.retardo s después de Empezar: antes de eso todavía no está "tocando"
+    now => time tE; while (!reproduciendo && now - tE < 5::second) 50::ms => now;
+    if (desde > 0) { (red.retardo + CUENTA_SEG + 0.5)::second => now; ponerObra(desde); <<< "ANF salté la obra a", desde >>>; }
+    dac => WvOut2 grab => blackhole; me.dir() + "pruebas/anfitrion.wav" => grab.wavFilename;
+    LARGO_WHITE + partDeInst(instDeRed(r)).largo + 2.0 => float fin;
+    while (obraActual() < fin && reproduciendo)
+    {
+        1::second => now;
+        <<< "ANF obra", reloj(obraActual()), "(" + Std.ftoa(obraActual(), 1) + ")", nombreSeccion(), NOMBRE_INST[instActual], "| en la sala:", red.cuantos(),
+            "| aciertos", aciertos, "| hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+    }
+    accionDetener(); grab.closeFile();
+    <<< "ANF termina (dio Detener), hora", Std.ftoa(Machine.timeOfDay(), 2) >>>;
+    2::second => now; GWindow.close();
+}
+if (me.args() > 1 && me.arg(1) == "prueba_anfitrion") spork ~ pruebaAnfitrion();
 // "Escuchar la obra completa" dentro de la app: graba 12 s de White y 12 s de Red (chuck app.ck:IP:prueba_obra)
 fun void pruebaObra()
 {
@@ -2025,7 +2340,7 @@ if (me.args() > 1 && me.arg(1) == "prueba_flujo_inv") spork ~ pruebaFlujoInv();
 // prueba de la sala con dos copias de la app en este computador (127.0.0.1):
 //   chuck app.ck:127.0.0.1:prueba_sala_host   y   chuck app.ck:127.0.0.1:prueba_sala_inv
 // El anfitrión toca caja (White) y batería (Red); el invitado caja y bajo, los dos con la guía. El anfitrión empieza,
-// a los 4 s salta al segundo 150 de la obra (el invitado lo tiene que seguir solo) y los dos pasan a Red en el 154 (LARGO_WHITE).
+// a los 4 s salta al segundo 150 de la obra (el invitado lo tiene que seguir solo) y los dos pasan a Red en el 155 (LARGO_WHITE).
 fun void pruebaSala(int anfitrion)
 {
     200::ms => now;
@@ -2075,6 +2390,13 @@ while (true)
     else if (pantalla == 4) { pantallaViolin(); actualizarViolin(); }
     else if (pantalla == 5) pantallaEjemplo();
     else if (pantalla == 6) { pantallaSynth(); actualizarSynth(); }
-    if (reproduciendo && seccionActual == 1 && pantalla >= 2 && tiempoCancion() >= LARGO_WHITE) pasarARed();
+    if (reproduciendo && seccionActual == 1 && pantalla >= 2)
+    {
+        tiempoCancion() => float tw;
+        if (tw >= CORTE_WHITE && tw < LARGO_WHITE) callarWhite();   // el segundo de silencio antes de Red
+        if (tw >= LARGO_WHITE) pasarARed();
+        else if (pantalla == 2 && tw >= LARGO_WHITE - PREVIA_RED && !quedanBloques(tw)) pasarARedCon(tw - LARGO_WHITE);
+    }
+    avisoPreparate();
     botonSalir();
 }
