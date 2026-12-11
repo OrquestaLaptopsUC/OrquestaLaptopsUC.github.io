@@ -101,7 +101,9 @@ function iniciarSimulador(puerto) {
     };
   }
   function limpiarPartitura(p) {
-    return { v: 2, mod: +p.mod || 0,
+    const arco = p.disposicion && Array.isArray(p.disposicion.arco) ? p.disposicion.arco.slice(0, 64).map(n => n | 0) : null;
+    const disposicion = arco ? { arco, maestraSuena: p.disposicion.maestraSuena !== false } : undefined;
+    return { v: 2, mod: +p.mod || 0, disposicion,
       eventos: p.eventos.slice(0, 2000).map(e => ({
         id: String(e.id || nuevoId()),
         t: Math.max(0, +e.t || 0), dur: Math.max(1, +e.dur || 10),
@@ -109,10 +111,31 @@ function iniciarSimulador(puerto) {
         texto: String(e.texto || "").slice(0, 400) })),
       etapas: (Array.isArray(p.etapas) ? p.etapas : []).slice(0, 200).map(limpiarEtapa).sort((a, b) => a.t - b.t) };
   }
+  /* ---------- disposición fija de las laptops en el arco ----------
+     partitura.disposicion.arco = números de laptop de izquierda a derecha del público (0 = la maestra).
+     partitura.disposicion.maestraSuena = false: la laptop del director no tiene parlante; no es una
+     salida del arco (los agentes que pasan por ahí suenan en las laptops vecinas) y no se dibuja.
+     La primera queda abajo a la izquierda, la última abajo a la derecha y las demás repartidas parejo.
+     Cada laptop toma su lugar sola al conectarse; después se puede seguir arrastrando a mano.        */
+  function fiDe(num) {
+    const arco = partitura.disposicion && partitura.disposicion.arco;
+    if (!arco || arco.length < 2) return null;
+    const i = arco.indexOf(num);
+    if (i < 0) return null;
+    const margen = 0.07;                        /* rad: apenas sobre la base, para que los agentes nazcan adentro */
+    return margen + (Math.PI - 2 * margen) * (1 - i / (arco.length - 1));
+  }
+  function ubicar(l) { const fi = l ? fiDe(l.num) : null; if (fi != null) l.fi = fi; }
+  function ubicarTodas() {
+    for (const l of modelo.laptops.values()) ubicar(l);
+    modelo.maestraMuda = !!(partitura.disposicion && partitura.disposicion.maestraSuena === false);
+    pendiente = true;
+  }
+
   function fijarPartitura(p, editada) {
     if (!p || !Array.isArray(p.eventos)) return;
     partitura = limpiarPartitura(p);
-    if (editada) partitura.mod = Date.now();
+    if (editada) partitura.mod = Date.now(); else ubicarTodas();
     versionPartitura++;
     etapaAct = null;                 /* la etapa en curso puede haber cambiado: se vuelve a aplicar */
     difundir({ t: "partitura", partitura });
@@ -335,7 +358,7 @@ function iniciarSimulador(puerto) {
   let ws = null, url = null, intento = 0, tRespaldo = 0, configPrevia = "", tocado = false;
   const red = { estado: "sin servidor", direcciones: [], servidor: null };
 
-  function asegurarMaestra() { if (!modelo.laptops.has(0)) modelo.agregarLaptop(0, { fi: Math.PI / 2 }); }
+  function asegurarMaestra() { if (!modelo.laptops.has(0)) ubicar(modelo.agregarLaptop(0, { fi: Math.PI / 2 })); }
 
   function conectar() {
     red.estado = intento ? "reconectando" : "conectando";
@@ -376,6 +399,7 @@ function iniciarSimulador(puerto) {
       asegurarMaestra();
       for (const l of modelo.laptops.values()) if (!l.maestra && !l.simulada) l.conectada = false;
       for (const q of m.laptops || []) entra(q);
+      ubicarTodas();
       configPrevia = "";
       difundir({ t: "partitura", partitura }); difundirReloj();
     } else if (m.t === "rechazado") {
@@ -394,7 +418,7 @@ function iniciarSimulador(puerto) {
     const num = q.num | 0;
     if (num < 1 || num > 99) return;
     let l = modelo.laptops.get(num);
-    if (!l) { l = modelo.agregarLaptop(num); if (etapaAct != null && etapaAct >= 0) etapaAct = null; }   /* entra en el hueco más grande del arco; la etapa se le aplica también */
+    if (!l) { l = modelo.agregarLaptop(num); ubicar(l); if (etapaAct != null && etapaAct >= 0) etapaAct = null; }   /* entra en el hueco más grande del arco; la etapa se le aplica también */
     l.simulada = false; l.conectada = true;
     if (q.salidas) modelo.fijarSalidas(num, q.salidas);
   }
@@ -498,6 +522,7 @@ function iniciarSimulador(puerto) {
         for (let k = 0; k < (m.simuladas | 0); k++, n++) { if (n === propia) n++; modelo.agregarLaptop(n, { simulada: true }); }
         if (propia) modelo.agregarLaptop(propia, { simulada: false });
         modelo.repartir();
+        ubicarTodas();
         if (m.cederTodo) for (const p of PARAMS) modelo.maestra.retenido[p.k] = false;
         if (local) { difundir({ t: "partitura", partitura }); difundirReloj(); }
       }

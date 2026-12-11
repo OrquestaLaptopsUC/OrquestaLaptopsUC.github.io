@@ -106,7 +106,7 @@
     <div id="etapa"></div>
     <section id="escena">
       <canvas id="lienzo"></canvas>
-      <div id="ayuda">arrastra una laptop por el arco · clic: elegirla · arrastra adentro: el imán (el de todas si lo retienes; si no, el de la elegida)<br><kbd>espacio</kbd> pausa · <kbd>+</kbd> <kbd>−</kbd> agentes de la elegida · <kbd>N</kbd> <kbd>B</kbd> etapa siguiente y anterior · <kbd>D</kbd> vista del director</div>
+      <div id="ayuda">arrastra una laptop por el arco · clic: elegirla · arrastra adentro: el imán (el de todas si lo retienes; si no, el de la elegida)<br><kbd>espacio</kbd> pausa · <kbd>+</kbd> <kbd>−</kbd> agentes de la elegida · <kbd>N</kbd> <kbd>B</kbd> etapa siguiente y anterior · <kbd>D</kbd> vista del director · <kbd>S</kbd> voz solista</div>
       <div id="opciones">
         <label><input type="checkbox" id="oLineas" checked> ganancias de la elegida</label>
         <label><input type="checkbox" id="oMalla" checked> malla</label>
@@ -198,6 +198,14 @@
             <label><input type="checkbox" data-d="kappa"> derecha, y → κ</label>
             <label><input type="checkbox" data-d="pedal"> pedal → etapa siguiente</label>
           </div>
+          <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+            <label style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;cursor:pointer;color:var(--tx)">
+              <input type="checkbox" id="soActiva"> <b>voz solista</b> <span id="soEstado" style="color:var(--dim);font-family:var(--mono);font-size:11px;margin-left:auto"></span></label>
+            <div class="fila sin" style="margin-top:6px"><div class="nom"><span>nivel de la voz solista</span></div>
+              <input type="range" class="ctl" id="soNivel" min="-40" max="0" step="0.5"><span class="val" id="soNivelV"></span></div>
+            <div class="nota" style="margin-top:4px">Suena en esta laptop, no en el enjambre. <b style="color:#fffaeb">Izquierda</b>, a los lados: la altura (se queda donde la dejas al bajar la mano); su altura: el brillo.
+              <b style="color:var(--acc2)">Derecha</b>, su altura: el volumen; adelante: unísono, atrás: se abre en un racimo; a la derecha: tiembla. Tecla <kbd>S</kbd>: encender y apagar.</div>
+          </div>
           <div class="botones" style="margin-top:10px">
             <button id="gtAprender" title="parte con los cordeles recogidos; luego mueve las dos manos por todo el espacio que vas a usar">calibrar (8 s)</button>
             <button class="chico" id="gtManos" title="si la mano izquierda mueve el gráfico de la derecha">intercambiar manos</button>
@@ -246,12 +254,13 @@
 <script src="vista.js"></script>
 <script src="ui.js"></script>
 <script src="gametrak.js"></script>
+<script src="solista.js"></script>
 <script src="editor.js"></script>
 <script src="partitura.js"></script>
 <script>
 "use strict";
 const { Motor, PARAMS, CONJUNTO, MAPEOS, NOMBRE_MAPEO, VOCES, NOMBRE_VOZ, NOMBRE_AFINACION, AYUDA_VOZ, decodificar, Vista, Espectro, etiqueta,
-        Pad, PADS, paramsDePad, padDeValores, valoresDePad, textoPad, Segmentos, mensajesEn, etapasEn, mmss, EditorPartitura, Gametrak, dibujarMano } = Enjambres;
+        Pad, PADS, paramsDePad, padDeValores, valoresDePad, textoPad, Segmentos, mensajesEn, etapasEn, mmss, EditorPartitura, Gametrak, dibujarMano, Solista } = Enjambres;
 
 /* Abierta desde el Servidor Enjambres (http), se conecta y espera a las laptops reales.
    Abierta con doble clic (file://), no hay red: arranca con laptops simuladas para probar. */
@@ -634,6 +643,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "b" || e.key === "B") etapaAnt();
   else if (e.key === "d" || e.key === "D") alternarVistaDir();
   else if (e.key === "0") $("vdDeNuevo").click();
+  else if (e.key === "s" || e.key === "S") alternarSolista();
   else if ((e.key === "+" || e.key === "=") && elegida) llamar("crearAgente", elegida);
   else if ((e.key === "-" || e.key === "_") && elegida) llamar("quitarAgente", elegida);
 });
@@ -748,8 +758,26 @@ function pintarGametrak(lento) {
   if (pr != null) $("gtAprender").textContent = pr < 0.15 ? "cordeles recogidos…" : "mueve las dos manos… " + Math.ceil(8 * (1 - pr)) + " s";
   $("gtEstado").innerHTML = hay ? `<span class="punto ok"></span> ${escapar(gt.nombre || "Gametrak")} · por ${gt.fuente === "app" ? "la app" : "el navegador"}`
     : gt.sim ? `<span class="punto"></span> probando con el mouse` : `<span class="punto mal"></span> sin Gametrak` + (NATIVO ? ": conéctalo (revisa el adaptador USB)" : ": en Chrome, mueve un cordel o pisa el pedal; o usa la app Enjambres Director");
+  $("soEstado").textContent = textoSolista();
   $("gtCrudo").textContent = hay ? "ejes  " + gt.crudo.map(v => v.toFixed(2)).join("  ") + (gt.botones.some(Boolean) ? "   PEDAL" : "") : "";
 }
+
+/* ---------- la voz solista del director (solista.js): suena aquí, con las mismas manos ---------- */
+const solista = new Solista();
+function pintarSolista() {
+  $("soActiva").checked = solista.activa;
+  $("soNivel").value = solista.nivelDb; $("soNivelV").textContent = solista.nivelDb.toFixed(1) + " dB";
+}
+function alternarSolista(si) { solista.activa = si == null ? !solista.activa : !!si; solista.guardar(); pintarSolista(); }
+$("soActiva").onchange = () => alternarSolista($("soActiva").checked);
+$("soNivel").oninput = () => { solista.nivelDb = +$("soNivel").value; $("soNivelV").textContent = solista.nivelDb.toFixed(1) + " dB"; solista.guardar(); };
+pintarSolista();
+/* arranca sola (en la app); en un navegador, con el primer clic o tecla */
+const despertarSolista = () => { try { const p = solista.iniciar(); if (p && p.catch) p.catch(() => { }); } catch (e) { } };
+despertarSolista();
+addEventListener("pointerdown", despertarSolista, true); addEventListener("keydown", despertarSolista, true);
+const textoSolista = () => !solista.activa ? "solista apagada" : !solista.corriendo() ? "solista: sin audio (haz clic)"
+  : solista.estado.sonando ? "solista " + Math.round(solista.estado.f) + " Hz" : "solista en silencio";
 
 /* ---------- vista del director: lo que necesita ver de pie, con las manos en los cordeles ---------- */
 const vistaD = new Vista($("vdLienzo"));
@@ -774,7 +802,7 @@ function pintarVistaDir() {
   poner("vdTexto", et ? et.director || "" : E.length ? "Pedal (o tecla N): empieza la obra." : "");
   poner("vdSigue", sig ? `sigue: ${sig.nombre}${sig.director ? " · " + sig.director.split("\n")[0] : ""}` : et ? "última etapa" : "");
   const sobran = est.laptops.reduce((s, l) => s + Math.max(0, l.n - est.tope), 0);
-  poner("vdDatos", `agentes ${est.N}${sobran ? " (sobran " + sobran + ")" : ""} · ψ ${est.psi.toFixed(2)} · ${est.laptops.filter(l => !l.maestra && (l.conectada || l.simulada)).length} laptops`);
+  poner("vdDatos", `${textoSolista()} · agentes ${est.N}${sobran ? " (sobran " + sobran + ")" : ""} · ψ ${est.psi.toFixed(2)} · ${est.laptops.filter(l => !l.maestra && (l.conectada || l.simulada)).length} laptops`);
   $("vdQueda").style.color = falta != null && falta < 10000 ? "var(--warn)" : "";
 }
 
@@ -872,6 +900,7 @@ function cuadroPantalla(t) {
   requestAnimationFrame(cuadroPantalla);   /* primero: un error en un cuadro no debe detener el dibujo */
   try {
     gt.tick(t);
+    solista.tick(gt, t);
     dibujar();
     pintarVistaDir();
     if (!$("hEspectro").classList.contains("oculta") && !$("cajon").classList.contains("cerrado")) espectro.dibujar(motor);

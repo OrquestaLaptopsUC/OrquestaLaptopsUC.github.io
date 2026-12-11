@@ -138,7 +138,7 @@ function EditorPartitura(cont, opc) {
 const EP = EditorPartitura.prototype;
 EP.estado = function (t) { this.$(".estadoG").textContent = t; };
 EP.partitura = function () {
-  return { v: 2, mod: this.mod, eventos: this.eventos.map(e => ({ id: e.id, t: e.t, dur: e.dur, para: e.para, texto: e.texto })),
+  return { v: 2, mod: this.mod, disposicion: this.disposicion, eventos: this.eventos.map(e => ({ id: e.id, t: e.t, dur: e.dur, para: e.para, texto: e.texto })),
            etapas: this.etapas.slice().sort((a, b) => a.t - b.t).map(e => JSON.parse(JSON.stringify(e))) };
 };
 EP.fijar = function (p) {
@@ -148,6 +148,7 @@ EP.fijar = function (p) {
   this.eventos = (p && p.eventos || []).map(e => Object.assign({}, e));
   this.etapas = (p && p.etapas || []).map(e => JSON.parse(JSON.stringify(e)));
   this.mod = p && p.mod || 0;
+  this.disposicion = p && p.disposicion || undefined;      /* la disposición del arco no se edita aquí: solo se conserva */
   if (!this.eventos.find(e => e.id === this.sel)) this.sel = null;
   if (!this.etapas.find(e => e.id === this.selE)) this.selE = null;
   if (!escribiendo) this.pintar();

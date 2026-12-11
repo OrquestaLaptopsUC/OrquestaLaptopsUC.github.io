@@ -16,7 +16,8 @@ Esta carpeta se basta sola: no depende de ningún otro archivo del repositorio.
 | `servidor/servidor-enjambres` | el servidor que lanza Emergencia Director (páginas y central de red) |
 | `obras/enjambres/` | dos archivos mínimos que el servidor necesita para reconocer esta carpeta. **No borrar** |
 | `maestra.html`, `index.html`, `proyeccion.html`, `*.js`, `estilo.css` | la obra: maestra, página de las laptops, proyección y sus módulos |
-| `partitura.js` | la partitura (etapas y mensajes). La escribe «guardar» en la maestra |
+| `solista.js` | la voz solista del director: suena en su laptop, con las manos en el Gametrak |
+| `partitura.js` | la partitura (etapas y mensajes) y la disposición de las laptops en el arco. La escribe «guardar» en la maestra |
 | `partitura.html` | la partitura para imprimir |
 | `README.md` | cómo funciona todo en detalle |
 

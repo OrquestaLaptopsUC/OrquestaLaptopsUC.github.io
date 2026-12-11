@@ -1,8 +1,25 @@
 /* Partitura de Enjambres, versión de concierto: mensajes y ETAPAS (ver simulador.js).
-   La escribe la app Enjambres Director al apretar "guardar" en la maestra; se puede editar a mano con cuidado. */
+   La escribe la app Enjambres Director al apretar "guardar" en la maestra; se puede editar a mano con cuidado.
+   disposicion.arco: los números de laptop de izquierda a derecha del público (0 = la maestra, si tiene parlante).
+   disposicion.maestraSuena: false = la laptop del director no tiene parlante y no cuenta como salida. */
 window.ENJAMBRES_PARTITURA = {
  "v": 2,
- "mod": 1796060273765,
+ "mod": 1796948568667,
+ "disposicion": {
+  "arco": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   11
+  ],
+  "maestraSuena": false
+ },
  "eventos": [
   {
    "id": "m1",

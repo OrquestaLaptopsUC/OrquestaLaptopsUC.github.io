@@ -154,6 +154,7 @@ function Modelo(opc) {
   this.sigId = 1;
   this.pasos = 0;
   this._ef = new Map();
+  this.maestraMuda = false;                 /* true: la laptop del director no tiene parlante (no cuenta como salida) */
   this.cruce = null;                        /* {u: 0…1, antes: Map num → material de la etapa anterior} */
   this.limites = {};                        /* k → [mín, máx]: rango que la etapa permite a las laptops */
   this.tope = MAX_AGENTES_LAPTOP;           /* agentes por laptop que permite la etapa */
@@ -524,6 +525,7 @@ Modelo.prototype.instantanea = function () {
   const c = this.maestra.conj;
   const laptops = [];
   for (const l of this.laptops.values()) {
+    if (l.maestra && this.maestraMuda) continue;       /* la maestra sin parlante: no es un punto del arco, nada suena ni se dibuja ahí */
     const e = this.efectivos(l.num);
     laptops.push({ n: l.num, fi: r(l.fi, 4), c: l.color, m: l.maestra ? 1 : 0, s: l.salidas,
                    voz: e.voz, color: r(e.color, 3), ix: r(e.ix, 3), iy: r(e.iy, 3), iman: l.maestra ? 0 : r(e.iman, 3) });
